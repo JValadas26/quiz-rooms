@@ -72,7 +72,6 @@
     <div class="card" style="grid-column:1/-1">
       <div class="lbl"><span data-ic="topic"></span><span data-t="lTopic"></span></div>
       <input class="txt" id="cTopic" maxlength="120" autocomplete="off">
-      <div class="sugs" id="sugs"></div>
     </div>
     <div class="card">
       <div class="lbl"><span data-ic="hash"></span><span data-t="lCount"></span></div>
@@ -84,10 +83,14 @@
     </div>
   </div>
   <div class="row" style="margin-top:26px"><button class="big" id="doGen"></button></div>
-  <div class="card paste" id="cAI" hidden>
-    <div class="cstep"><span class="num">1</span><button class="big" id="cPrompt" type="button"></button></div>
-    <div class="cstep"><span class="num">2</span><textarea class="txt" id="cPaste" rows="4" spellcheck="false"></textarea></div>
-    <div class="row" style="gap:12px"><label class="big alt" id="cFileL"><input type="file" id="cFile" accept=".json,.txt,application/json,text/plain" hidden><span></span></label><button class="big" id="cImport" type="button" style="flex:1"></button></div>
+  <div class="modal" id="cAI" hidden>
+    <div class="mbox paste" role="dialog" aria-modal="true" aria-labelledby="mTopic">
+      <div class="mh"><div><h3 id="mTopic"></h3><p class="note" id="mMeta"></p></div><button class="ib" id="mClose" type="button" aria-label="Close"></button></div>
+      <div class="cstep"><span class="num">1</span><button class="big" id="cPrompt" type="button"></button></div>
+      <div class="cstep"><span class="num">2</span><textarea class="txt" id="cPaste" rows="5" spellcheck="false"></textarea></div>
+      <div class="row" style="gap:12px"><label class="big alt" id="cFileL"><input type="file" id="cFile" accept=".json,.txt,application/json,text/plain" hidden><span></span></label><button class="big" id="cImport" type="button" style="flex:1"></button></div>
+      <p class="note err" id="mErr" role="alert"></p>
+    </div>
   </div>
   <p class="note err" id="genErr"></p>
 </section>

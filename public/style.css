@@ -57,9 +57,6 @@ input.txt:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-
 .chip .ic{width:18px;height:18px}
 .chip small{font-size:13px;font-weight:400}
 .diff .ic{fill:currentColor;stroke:none;width:16px;height:16px}
-.sugs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.sugs button{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;transition:transform .15s}
-.sugs button:hover{transform:translateY(-2px)}
 .note{color:var(--mut);font-size:14px;margin:12px 0 0}
 .err{color:var(--red)}
 .load{display:grid;place-items:center;gap:22px;min-height:60vh;text-align:center}
@@ -267,8 +264,8 @@ input.txt:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-
 .way .wi{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;color:#fff;background:var(--acc)}
 .way:nth-child(2) .wi{background:var(--blu)}
 .way .wi svg{width:38px;height:38px}
-.paste{margin-top:18px;display:flex;flex-direction:column;gap:14px;animation:in .3s}
-.paste[hidden],.row[hidden]{display:none}
+.paste{display:flex;flex-direction:column;gap:14px}
+.row[hidden]{display:none}
 .cstep{display:flex;align-items:flex-start;gap:12px}
 .cstep .big,.cstep textarea{flex:1}
 .cstep .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:600;margin-top:10px}
@@ -294,3 +291,15 @@ label.big{cursor:pointer}
 .eq .ans1 .ok.on svg{fill:none;stroke:var(--grn);stroke-width:3}
 .eq .ans1.c0{background:var(--red)}.eq .ans1.c1{background:var(--blu)}.eq .ans1.c2{background:var(--yel)}.eq .ans1.c3{background:var(--grn)}
 .hi h3{overflow-wrap:anywhere}
+
+/* step 2 pop-up */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;animation:in .2s}
+.modal[hidden]{display:none}
+.mbox{width:min(620px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--bg);border-radius:24px;padding:22px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5);animation:pop .25s}
+@keyframes pop{from{transform:translateY(12px) scale(.97);opacity:0}}
+.mh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mh h3{margin:0;font-size:24px;font-weight:500;overflow-wrap:anywhere}
+.mh .note{margin:2px 0 0}
+textarea.txt{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:12px 14px}
+textarea.txt:focus{border-color:var(--ink);outline:none}
+#toast{z-index:70}

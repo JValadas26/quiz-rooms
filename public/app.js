@@ -128,8 +128,8 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l--
 
 
 /* ---------- extra text ---------- */
-Object.assign(T.en,{myQuizzes:'My quizzes',myOwn:'Create your own quiz',withAI:'With AI',manual:'Manually',prompt:'Prompt',pastePh:'Paste your AI’s answer here',file:'File',promptCopied:'Prompt copied: paste it in your AI',qTitle:'Quiz title',qPh:'Question',aPh:'Answer',e_incomplete:'Fill in the title, each question and its 4 answers, and tap the right answer.',e_bad_paste:'Could not find a quiz in that text. Paste the AI’s whole answer.',e_ai_not_configured:'Quiz writing is not set up on the server yet (missing API key).',custom:'Make your character',login:'Log in',register:'Create account',user:'Username',pass:'Password',regHint:'3–20 letters, numbers or _. Password at least 8 characters.',guestNote:'Playing as a guest. Create an account to keep your stats.',logout:'Log out',top:'Top players',games:'Games',wins:'Wins',acc:'Accuracy',points:'Points',best:'Best game',needLogin:'Log in to create quizzes.',e_bad_username:'Use 3–20 letters, numbers or _.',e_bad_password:'Password must have at least 8 characters.',e_username_taken:'That username is taken.',e_bad_credentials:'Wrong username or password.',e_rate_limited:'Too many attempts. Wait a few minutes.',e_generation_failed:'Could not create the quiz. Try again.',e_network:'Connection problem. Try again.',e_full:'This room is full',e_started:'This game has already started',e_kicked:'You were removed from the room',e_notfound:'Room not found — check the code',reconnect:'Reconnecting…',photo:'Photo'});
-Object.assign(T.pt,{myQuizzes:'Os meus quizzes',myOwn:'Cria o teu próprio quiz',withAI:'Com IA',manual:'Manualmente',prompt:'Prompt',pastePh:'Cola aqui a resposta da tua IA',file:'Ficheiro',promptCopied:'Prompt copiado: cola-o na tua IA',qTitle:'Título do quiz',qPh:'Pergunta',aPh:'Resposta',e_incomplete:'Preenche o título, cada pergunta e as 4 respostas, e toca na resposta certa.',e_bad_paste:'Não encontrei um quiz nesse texto. Cola a resposta completa da IA.',e_ai_not_configured:'A criação de quizzes ainda não está configurada no servidor (falta a chave da API).',custom:'Cria a tua personagem',login:'Iniciar sessão',register:'Criar conta',user:'Utilizador',pass:'Palavra-passe',regHint:'3–20 letras, números ou _. Palavra-passe com pelo menos 8 caracteres.',guestNote:'A jogar como convidado. Cria uma conta para guardar as tuas estatísticas.',logout:'Terminar sessão',top:'Melhores jogadores',games:'Jogos',wins:'Vitórias',acc:'Acerto',points:'Pontos',best:'Melhor jogo',needLogin:'Inicia sessão para criar quizzes.',e_bad_username:'Usa 3–20 letras, números ou _.',e_bad_password:'A palavra-passe precisa de pelo menos 8 caracteres.',e_username_taken:'Esse nome de utilizador já existe.',e_bad_credentials:'Utilizador ou palavra-passe errados.',e_rate_limited:'Demasiadas tentativas. Espera uns minutos.',e_generation_failed:'Não foi possível criar o quiz. Tenta outra vez.',e_network:'Problema de ligação. Tenta outra vez.',e_full:'Esta sala está cheia',e_started:'Este jogo já começou',e_kicked:'Foste removido da sala',e_notfound:'Sala não encontrada — verifica o código',reconnect:'A ligar de novo…',photo:'Foto'});
+Object.assign(T.en,{next:'Next',myQuizzes:'My quizzes',myOwn:'Create your own quiz',withAI:'With AI',manual:'Manually',prompt:'Prompt',pastePh:'Paste your AI’s answer here',file:'File',promptCopied:'Prompt copied: paste it in your AI',qTitle:'Quiz title',qPh:'Question',aPh:'Answer',e_incomplete:'Fill in the title, each question and its 4 answers, and tap the right answer.',e_bad_paste:'Could not find a quiz in that text. Paste the AI’s whole answer.',e_ai_not_configured:'Quiz writing is not set up on the server yet (missing API key).',custom:'Make your character',login:'Log in',register:'Create account',user:'Username',pass:'Password',regHint:'3–20 letters, numbers or _. Password at least 8 characters.',guestNote:'Playing as a guest. Create an account to keep your stats.',logout:'Log out',top:'Top players',games:'Games',wins:'Wins',acc:'Accuracy',points:'Points',best:'Best game',needLogin:'Log in to create quizzes.',e_bad_username:'Use 3–20 letters, numbers or _.',e_bad_password:'Password must have at least 8 characters.',e_username_taken:'That username is taken.',e_bad_credentials:'Wrong username or password.',e_rate_limited:'Too many attempts. Wait a few minutes.',e_generation_failed:'Could not create the quiz. Try again.',e_network:'Connection problem. Try again.',e_full:'This room is full',e_started:'This game has already started',e_kicked:'You were removed from the room',e_notfound:'Room not found — check the code',reconnect:'Reconnecting…',photo:'Photo'});
+Object.assign(T.pt,{next:'Seguinte',myQuizzes:'Os meus quizzes',myOwn:'Cria o teu próprio quiz',withAI:'Com IA',manual:'Manualmente',prompt:'Prompt',pastePh:'Cola aqui a resposta da tua IA',file:'Ficheiro',promptCopied:'Prompt copiado: cola-o na tua IA',qTitle:'Título do quiz',qPh:'Pergunta',aPh:'Resposta',e_incomplete:'Preenche o título, cada pergunta e as 4 respostas, e toca na resposta certa.',e_bad_paste:'Não encontrei um quiz nesse texto. Cola a resposta completa da IA.',e_ai_not_configured:'A criação de quizzes ainda não está configurada no servidor (falta a chave da API).',custom:'Cria a tua personagem',login:'Iniciar sessão',register:'Criar conta',user:'Utilizador',pass:'Palavra-passe',regHint:'3–20 letras, números ou _. Palavra-passe com pelo menos 8 caracteres.',guestNote:'A jogar como convidado. Cria uma conta para guardar as tuas estatísticas.',logout:'Terminar sessão',top:'Melhores jogadores',games:'Jogos',wins:'Vitórias',acc:'Acerto',points:'Pontos',best:'Melhor jogo',needLogin:'Inicia sessão para criar quizzes.',e_bad_username:'Usa 3–20 letras, números ou _.',e_bad_password:'A palavra-passe precisa de pelo menos 8 caracteres.',e_username_taken:'Esse nome de utilizador já existe.',e_bad_credentials:'Utilizador ou palavra-passe errados.',e_rate_limited:'Demasiadas tentativas. Espera uns minutos.',e_generation_failed:'Não foi possível criar o quiz. Tenta outra vez.',e_network:'Problema de ligação. Tenta outra vez.',e_full:'Esta sala está cheia',e_started:'Este jogo já começou',e_kicked:'Foste removido da sala',e_notfound:'Sala não encontrada — verifica o código',reconnect:'A ligar de novo…',photo:'Foto'});
 for(const k of ['writing','checking','welcome'])delete T.en[k];
 T.en.writing='Claude is writing your quiz';T.pt.writing='O Claude está a escrever o teu quiz';
 T.en.loadSub='Finding photos that do not give the answers away';T.pt.loadSub='A procurar fotos que não revelam as respostas';
@@ -202,6 +202,7 @@ function paintStatic(){
  $('bHist').innerHTML=ic('hist');$('bSnd').innerHTML=ic(snd?'snd':'mute');
  $('nMinus').innerHTML=ic('minus');$('nPlus').innerHTML=ic('plus');$('lCopy').innerHTML=ic('copy');
  document.querySelectorAll('[data-back]').forEach(b=>b.innerHTML=ic('back'));
+ paintGenBtn();$('mClose').innerHTML=ic('x');
  $('hNew').innerHTML=ic('plus')+'<span></span>';$('hNew').lastChild.textContent=t('myOwn');
  $('cPrompt').innerHTML=ic('copy')+'<span></span>';$('cPrompt').lastChild.textContent=t('prompt');$('cPaste').placeholder=t('pastePh');
  $('cFileL').querySelector('span').innerHTML=ic('upload');$('cFileL').setAttribute('aria-label',t('file'));$('cFileL').title=t('file');
@@ -210,13 +211,11 @@ function paintStatic(){
  $('avRnd').innerHTML=ic('dice');$('avOk').innerHTML=ic('check')+'<span></span>';$('avOk').lastChild.textContent=t('save');
  document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic);e.style.display='contents'});
  $('lbIc').innerHTML=P.trophy;
- paintDiff();paintSugs();paintMe();if(curSec==='sAuth')paintAuth();
+ paintDiff();paintMe();if(curSec==='sAuth')paintAuth();
 }
 let diff=1,nq=10;
 const DIFFS=[['easy','fácil'],['medium','média'],['hard','difícil']];
 function paintDiff(){const d=$('cDiff');d.innerHTML='';DIFFS.forEach((n,i)=>{const b=el('button','chip'+(i===diff?' on':''));b.setAttribute('aria-label',n[lang==='pt'?1:0]);b.innerHTML=Array.from({length:i+1},()=>ic('bolt')).join('');b.append(el('small',null,n[lang==='pt'?1:0]));b.onclick=()=>{diff=i;SFX.click();paintDiff()};d.append(b)})}
-const SUGS=[['science','the solar system','o sistema solar'],['history','ancient Rome','a Roma antiga'],['geography','world capitals','capitais do mundo'],['sports','football World Cups','Mundiais de futebol'],['music','classic rock','rock clássico'],['screen','animated films','filmes de animação'],['tech','history of computers','história dos computadores'],['nature','ocean animals','animais do oceano'],['food','world cuisines','cozinhas do mundo']];
-function paintSugs(){const s=$('sugs');s.innerHTML='';SUGS.forEach(([c,en,pt])=>{const b=el('button');b.style.background=CATS[c].c;b.innerHTML=catIc(c,24);const lab=lang==='pt'?pt:en;b.setAttribute('aria-label',lab);b.title=lab;b.onclick=()=>{$('cTopic').value=lab;SFX.click()};s.append(b)})}
 
 $('bLang').onclick=()=>{lang=lang==='en'?'pt':'en';try{localStorage.setItem('qz.lang',lang)}catch(e){}SFX.click();paintStatic();if(S)render(S,true);if(curSec==='sHist')renderHist()};
 $('bSnd').onclick=()=>{snd=!snd;try{localStorage.setItem('qz.snd',snd?'1':'0')}catch(e){}$('bSnd').innerHTML=ic(snd?'snd':'mute');if(!snd)musicOn(false);SFX.click()};
@@ -227,7 +226,14 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{SFX.click();i
 const openMine=()=>{loadHist().then(renderHist);renderHist();show('sHist')};
 $('goCreate').onclick=()=>{SFX.click();if(!ME){openAuth('login',openMine);toast(t('needLogin'));return}openMine()};
 $('hNew').onclick=()=>{SFX.click();show('sNew')};
-$('wAI').onclick=()=>{SFX.click();$('genErr').textContent='';$('doGen').parentElement.hidden=!AI;$('cAI').hidden=AI;$('cPaste').value='';show('sCreate');setTimeout(()=>$('cTopic').focus(),50)};
+$('wAI').onclick=()=>{SFX.click();$('genErr').textContent='';paintGenBtn();show('sCreate');setTimeout(()=>$('cTopic').focus(),50)};
+// Step 1 is the page (topic, questions, difficulty). Without AI on the server, step 2 is a pop-up: copy the prompt, paste the AI's answer.
+function paintGenBtn(){$('doGen').innerHTML=ic(AI?'spark':'next')+'<span></span>';$('doGen').lastChild.textContent=AI?t('gen'):t('next')}
+function openAiModal(topic){$('mTopic').textContent=topic;$('mMeta').textContent=`${nq} · ${DIFFS[diff][lang==='pt'?1:0]}`;$('cPaste').value='';$('mErr').textContent='';$('cAI').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('cPrompt').focus(),50)}
+function closeAiModal(){$('cAI').hidden=true;document.body.style.overflow=''}
+$('mClose').onclick=()=>{SFX.click();closeAiModal()};
+$('cAI').addEventListener('click',e=>{if(e.target===$('cAI'))closeAiModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cAI').hidden)closeAiModal()});
 $('wMan').onclick=()=>{SFX.click();openEditor()};
 $('nMinus').onclick=()=>{nq=clamp(nq-1,3,30);$('nVal').textContent=nq;SFX.click()};
 $('nPlus').onclick=()=>{nq=clamp(nq+1,3,30);$('nVal').textContent=nq;SFX.click()};
@@ -237,7 +243,7 @@ $('cTopic').addEventListener('keydown',e=>{if(e.key==='Enter')$('doGen').click()
 
 /* ---------- generate ---------- */
 /* AI = the server can write quizzes itself (an API key is set). */
-let AI=true;fetch('/api/config').then(r=>r.json()).then(d=>{AI=!!d.ai}).catch(()=>{});
+let AI=true;fetch('/api/config').then(r=>r.json()).then(d=>{AI=!!d.ai;paintGenBtn()}).catch(()=>{});
 /* ---------- with AI: a ready prompt for any AI chat; its answer is pasted back ---------- */
 const LEVELS=['easy: well-known facts the general public knows','medium: needs some knowledge of the topic','hard: for enthusiasts, specific but well-documented facts'];
 function aiPrompt(topic){return `Create a quiz for a live multiplayer quiz game.
@@ -261,12 +267,12 @@ Reply with ONE code block that contains only this JSON, filled in (no file, no z
 {"title":{"en":"…","pt":"…"},"category":"…","questions":[{"q":{"en":"…","pt":"…"},"a":[{"en":"…","pt":"…"},{"en":"…","pt":"…"},{"en":"…","pt":"…"},{"en":"…","pt":"…"}],"c":0,"f":{"en":"…","pt":"…"},"s":["…","…","…"]}]}`}
 async function copyText(x){try{await navigator.clipboard.writeText(x);return true}catch(e){const ta=el('textarea');ta.value=x;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 $('cPrompt').onclick=async()=>{const topic=$('cTopic').value.trim();if(!topic){$('cTopic').focus();SFX.bad();return}if(await copyText(aiPrompt(topic))){SFX.ok();toast(t('promptCopied'))}else toast(t('e_network'))};
-$('cFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>150000){$('genErr').textContent=t('e_bad_paste');return}$('cPaste').value=await f.text()};
+$('cFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>150000){$('mErr').textContent=t('e_bad_paste');return}$('cPaste').value=await f.text()};
 $('cImport').onclick=async()=>{
  const raw=$('cPaste').value.trim();if(!raw){$('cPaste').focus();SFX.bad();return}
- $('cImport').disabled=true;$('genErr').textContent='';
- try{const d=await api('/api/quizzes',{method:'POST',body:{topic:$('cTopic').value.trim()||'Quiz',n:nq,diff,raw}});H=[d.quiz,...H];toast(t('saved'));SFX.ok();await hostRoom(d.quiz.id)}
- catch(e){$('genErr').textContent=errText(e);SFX.bad()}
+ $('cImport').disabled=true;$('mErr').textContent='';
+ try{const d=await api('/api/quizzes',{method:'POST',body:{topic:$('cTopic').value.trim()||'Quiz',n:nq,diff,raw}});H=[d.quiz,...H];toast(t('saved'));SFX.ok();closeAiModal();await hostRoom(d.quiz.id)}
+ catch(e){$('mErr').textContent=errText(e);SFX.bad()}
  finally{$('cImport').disabled=false}
 };
 
@@ -296,7 +302,8 @@ $('eSave').onclick=async()=>{
 };
 
 $('doGen').onclick=async()=>{
- const topic=$('cTopic').value.trim();if(!topic){$('cTopic').focus();return}
+ const topic=$('cTopic').value.trim();if(!topic){$('cTopic').focus();SFX.bad();return}
+ if(!AI){SFX.click();openAiModal(topic);return}
  SFX.go();$('loadTxt').textContent=t('writing');$('loadSub').textContent=t('loadSub');show('sLoad');
  try{const d=await api('/api/quizzes',{method:'POST',body:{topic,n:nq,diff}});H=[d.quiz,...H];toast(t('saved'));await hostRoom(d.quiz.id)}
  catch(e){show('sCreate',false);$('genErr').textContent=errText(e);SFX.bad()}
