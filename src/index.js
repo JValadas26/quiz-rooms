@@ -189,6 +189,27 @@ function sniffImage(b) {
   return null;
 }
 
+/* Photos on a quiz the person wrote or edited: their own uploads, or Wikimedia Commons photos.
+   Every question must be valid so photos line up; anything else is dropped. Marks the quiz as hand-made. */
+async function attachImgs(env, user, raw, quiz) {
+  const rq = Array.isArray(raw?.questions) ? raw.questions : [];
+  if (rq.length !== quiz.qs.length) return false;
+  quiz.manual = true;
+  const urlOf = (v) => (typeof v === "string" ? v : typeof v?.url === "string" ? v.url : "");
+  const want = rq.map((q) => urlOf(q?.img).match(IMG_PATH)?.[1] || null);
+  const ids = [...new Set(want.filter(Boolean))];
+  const mine = new Set();
+  if (ids.length) {
+    const r = await env.DB.prepare(`SELECT id FROM images WHERE user_id = ? AND id IN (${ids.map(() => "?").join(",")})`).bind(user.id, ...ids).all();
+    r.results.forEach((x) => mine.add(x.id));
+  }
+  rq.forEach((q, i) => {
+    if (want[i]) { if (mine.has(want[i])) quiz.qs[i].img = { url: "/api/img/" + want[i] }; }
+    else if (q?.img && typeof q.img === "object") { const w = cleanImg(q.img); if (w) quiz.qs[i].img = w; }
+  });
+  return true;
+}
+
 /* ---------------- API ---------------- */
 async function api(req, env, url) {
   const p = url.pathname;
@@ -274,6 +295,25 @@ async function api(req, env, url) {
     await env.DB.prepare("UPDATE quizzes SET data = ? WHERE id = ? AND user_id = ?").bind(JSON.stringify(quiz), imgs[1], user.id).run();
     return json({ quiz: { id: imgs[1], ...quiz } });
   }
+  // Edit a quiz: only its creator, and only with their own uploads or Wikimedia Commons photos.
+  if (del && m === "PUT") {
+    if (!user) return err(401, "login_required");
+    const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ? AND user_id = ?").bind(del[1], user.id).first();
+    if (!row) return err(404, "quiz_not_found");
+    const b = await readJson(req, 150000);
+    if (!(await limit(env, "imp:" + user.id, 100, 86400e3))) return err(429, "rate_limited");
+    let quiz;
+    try { quiz = cleanQuiz(b.quiz); } catch { quiz = null; }
+    if (!quiz || quiz.qs.length < 1 || quiz.qs.length > 30 || !(await attachImgs(env, user, b.quiz, quiz))) return err(400, "bad_paste");
+    const old = JSON.parse(row.data);
+    quiz.topic = old.topic; quiz.diff = old.diff;
+    const data = JSON.stringify(quiz);
+    const gone = [...new Set([...row.data.matchAll(/\/api\/img\/([0-9a-f-]{36})/g)].map((x) => x[1]))].filter((id) => !data.includes(id));
+    const st = [env.DB.prepare("UPDATE quizzes SET data = ?, category = ? WHERE id = ? AND user_id = ?").bind(data, quiz.cat, del[1], user.id)];
+    if (gone.length) st.push(env.DB.prepare(`DELETE FROM images WHERE user_id = ? AND id IN (${gone.map(() => "?").join(",")})`).bind(user.id, ...gone));
+    await env.DB.batch(st);
+    return json({ quiz: { id: del[1], at: now(), ...quiz } });
+  }
   if (del && m === "DELETE") {
     if (!user) return err(401, "login_required");
     const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ? AND user_id = ?").bind(del[1], user.id).first();
@@ -322,17 +362,7 @@ async function api(req, env, url) {
       if (!quiz || quiz.qs.length < 1) return err(400, "bad_paste");
       quiz.qs = quiz.qs.slice(0, 30);
       if (b.quiz && typeof b.raw !== "string") {
-        // Manual quiz: every question must be valid so photos line up, and only the person's own uploads are accepted.
-        const rq = Array.isArray(b.quiz.questions) ? b.quiz.questions : [];
-        if (rq.length !== quiz.qs.length) return err(400, "bad_paste");
-        quiz.manual = true;
-        const want = rq.map((q) => (typeof q?.img === "string" ? q.img.match(IMG_PATH)?.[1] : null));
-        const ids = [...new Set(want.filter(Boolean))];
-        if (ids.length) {
-          const r = await env.DB.prepare(`SELECT id FROM images WHERE user_id = ? AND id IN (${ids.map(() => "?").join(",")})`).bind(user.id, ...ids).all();
-          const mine = new Set(r.results.map((x) => x.id));
-          want.forEach((id, i) => { if (id && mine.has(id)) quiz.qs[i].img = { url: "/api/img/" + id }; });
-        }
+        if (!(await attachImgs(env, user, b.quiz, quiz))) return err(400, "bad_paste");
       }
     } else {
       if (env.MOCK_AI !== "1" && !env.ANTHROPIC_API_KEY) return err(503, "ai_not_configured");

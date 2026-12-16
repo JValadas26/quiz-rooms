@@ -313,7 +313,6 @@ textarea.txt:focus{border-color:var(--ink);outline:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .eimg.has{height:clamp(150px,26vw,240px)}
 .eimg img{width:100%;height:100%;object-fit:cover;display:block}
-.eimg .ib{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;border:0}
 
 /* my quizzes: category rows of cover cards */
 .hsec{animation:in .3s}
@@ -337,7 +336,12 @@ textarea.txt:focus{border-color:var(--ink);outline:none}
 .hinfo small{display:flex;gap:6px;color:var(--mut);font-size:13px;align-items:center;margin-top:4px}
 .hinfo small .ic{width:14px;height:14px}
 .hinfo small .ic+span{margin-inline-end:8px}
-.hcard .del{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;opacity:0;transition:opacity .15s}
-.hcard .del svg{width:18px;height:18px}
-.hcard:hover .del,.hcard:focus-within .del{opacity:1}
-@media(hover:none){.hcard .del{opacity:1}}
+.hcard .ctools{position:absolute;top:8px;right:8px;display:flex;gap:6px;opacity:0;transition:opacity .15s}
+.hcard .ctools button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff}
+.hcard .ctools svg{width:18px;height:18px}
+.hcard:hover .ctools,.hcard:focus-within .ctools{opacity:1}
+@media(hover:none){.hcard .ctools{opacity:1}}
+.eimg .tools{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.eimg .tools .ib{position:static;background:rgba(0,0,0,.55);color:#fff;border:0;cursor:pointer;display:grid;place-items:center}
+.eimg label .web{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--surf2);color:var(--ink)}
+.eimg label .web svg{width:18px;height:18px}
