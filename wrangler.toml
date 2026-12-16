@@ -12,7 +12,7 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "quiz-rooms"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "6b7789f3-b684-48f5-ae48-4193fd393d1b"
 
 [[durable_objects.bindings]]
 name = "ROOMS"
