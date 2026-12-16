@@ -128,8 +128,8 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l--
 
 
 /* ---------- extra text ---------- */
-Object.assign(T.en,{e_ai_not_configured:'Quiz writing is not set up on the server yet (missing API key).',custom:'Make your character',login:'Log in',register:'Create account',user:'Username',pass:'Password',regHint:'3–20 letters, numbers or _. Password at least 8 characters.',guestNote:'Playing as a guest. Create an account to keep your stats.',logout:'Log out',top:'Top players',games:'Games',wins:'Wins',acc:'Accuracy',points:'Points',best:'Best game',needLogin:'Log in to create quizzes.',e_bad_username:'Use 3–20 letters, numbers or _.',e_bad_password:'Password must have at least 8 characters.',e_username_taken:'That username is taken.',e_bad_credentials:'Wrong username or password.',e_rate_limited:'Too many attempts. Wait a few minutes.',e_generation_failed:'Could not create the quiz. Try again.',e_network:'Connection problem. Try again.',e_full:'This room is full',e_started:'This game has already started',e_kicked:'You were removed from the room',e_notfound:'Room not found — check the code',reconnect:'Reconnecting…',photo:'Photo'});
-Object.assign(T.pt,{e_ai_not_configured:'A criação de quizzes ainda não está configurada no servidor (falta a chave da API).',custom:'Cria a tua personagem',login:'Iniciar sessão',register:'Criar conta',user:'Utilizador',pass:'Palavra-passe',regHint:'3–20 letras, números ou _. Palavra-passe com pelo menos 8 caracteres.',guestNote:'A jogar como convidado. Cria uma conta para guardar as tuas estatísticas.',logout:'Terminar sessão',top:'Melhores jogadores',games:'Jogos',wins:'Vitórias',acc:'Acerto',points:'Pontos',best:'Melhor jogo',needLogin:'Inicia sessão para criar quizzes.',e_bad_username:'Usa 3–20 letras, números ou _.',e_bad_password:'A palavra-passe precisa de pelo menos 8 caracteres.',e_username_taken:'Esse nome de utilizador já existe.',e_bad_credentials:'Utilizador ou palavra-passe errados.',e_rate_limited:'Demasiadas tentativas. Espera uns minutos.',e_generation_failed:'Não foi possível criar o quiz. Tenta outra vez.',e_network:'Problema de ligação. Tenta outra vez.',e_full:'Esta sala está cheia',e_started:'Este jogo já começou',e_kicked:'Foste removido da sala',e_notfound:'Sala não encontrada — verifica o código',reconnect:'A ligar de novo…',photo:'Foto'});
+Object.assign(T.en,{claudeGo:'Copy prompt and open Claude',pastePh:'Paste Claude’s answer here',seePrompt:'Prompt',promptCopied:'Prompt copied: paste it in Claude',e_bad_paste:'Could not find a quiz in that text. Paste Claude’s whole answer.',e_ai_not_configured:'Quiz writing is not set up on the server yet (missing API key).',custom:'Make your character',login:'Log in',register:'Create account',user:'Username',pass:'Password',regHint:'3–20 letters, numbers or _. Password at least 8 characters.',guestNote:'Playing as a guest. Create an account to keep your stats.',logout:'Log out',top:'Top players',games:'Games',wins:'Wins',acc:'Accuracy',points:'Points',best:'Best game',needLogin:'Log in to create quizzes.',e_bad_username:'Use 3–20 letters, numbers or _.',e_bad_password:'Password must have at least 8 characters.',e_username_taken:'That username is taken.',e_bad_credentials:'Wrong username or password.',e_rate_limited:'Too many attempts. Wait a few minutes.',e_generation_failed:'Could not create the quiz. Try again.',e_network:'Connection problem. Try again.',e_full:'This room is full',e_started:'This game has already started',e_kicked:'You were removed from the room',e_notfound:'Room not found — check the code',reconnect:'Reconnecting…',photo:'Photo'});
+Object.assign(T.pt,{claudeGo:'Copiar pedido e abrir o Claude',pastePh:'Cola aqui a resposta do Claude',seePrompt:'Pedido',promptCopied:'Pedido copiado: cola-o no Claude',e_bad_paste:'Não encontrei um quiz nesse texto. Cola a resposta completa do Claude.',e_ai_not_configured:'A criação de quizzes ainda não está configurada no servidor (falta a chave da API).',custom:'Cria a tua personagem',login:'Iniciar sessão',register:'Criar conta',user:'Utilizador',pass:'Palavra-passe',regHint:'3–20 letras, números ou _. Palavra-passe com pelo menos 8 caracteres.',guestNote:'A jogar como convidado. Cria uma conta para guardar as tuas estatísticas.',logout:'Terminar sessão',top:'Melhores jogadores',games:'Jogos',wins:'Vitórias',acc:'Acerto',points:'Pontos',best:'Melhor jogo',needLogin:'Inicia sessão para criar quizzes.',e_bad_username:'Usa 3–20 letras, números ou _.',e_bad_password:'A palavra-passe precisa de pelo menos 8 caracteres.',e_username_taken:'Esse nome de utilizador já existe.',e_bad_credentials:'Utilizador ou palavra-passe errados.',e_rate_limited:'Demasiadas tentativas. Espera uns minutos.',e_generation_failed:'Não foi possível criar o quiz. Tenta outra vez.',e_network:'Problema de ligação. Tenta outra vez.',e_full:'Esta sala está cheia',e_started:'Este jogo já começou',e_kicked:'Foste removido da sala',e_notfound:'Sala não encontrada — verifica o código',reconnect:'A ligar de novo…',photo:'Foto'});
 for(const k of ['writing','checking','welcome'])delete T.en[k];
 T.en.writing='Claude is writing your quiz';T.pt.writing='O Claude está a escrever o teu quiz';
 T.en.loadSub='Finding photos that do not give the answers away';T.pt.loadSub='A procurar fotos que não revelam as respostas';
@@ -202,6 +202,7 @@ function paintStatic(){
  $('bHist').innerHTML=ic('hist');$('bSnd').innerHTML=ic(snd?'snd':'mute');
  $('nMinus').innerHTML=ic('minus');$('nPlus').innerHTML=ic('plus');$('lCopy').innerHTML=ic('copy');
  document.querySelectorAll('[data-back]').forEach(b=>b.innerHTML=ic('back'));
+ $('cCopy').innerHTML=ic('copy')+'<span></span>';$('cCopy').lastChild.textContent=t('claudeGo');$('cPaste').placeholder=t('pastePh');$('cImport').innerHTML=ic('spark')+'<span></span>';$('cImport').lastChild.textContent=t('gen');
  $('avRnd').innerHTML=ic('dice');$('avOk').innerHTML=ic('check')+'<span></span>';$('avOk').lastChild.textContent=t('save');
  document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic);e.style.display='contents'});
  $('lbIc').innerHTML=P.trophy;
@@ -226,8 +227,31 @@ $('jCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('goJoin').click()
 $('cTopic').addEventListener('keydown',e=>{if(e.key==='Enter')$('doGen').click()});
 
 /* ---------- generate ---------- */
+/* Without an API key on the server, the person's own Claude (claude.ai) writes the quiz:
+   copy the prompt, paste it in Claude, paste the answer back here. */
+let AI=true;fetch('/api/config').then(r=>r.json()).then(d=>{AI=!!d.ai}).catch(()=>{});
+async function claudeFlow(topic){
+ $('genErr').textContent='';
+ try{const d=await api('/api/prompt?'+new URLSearchParams({topic,n:nq,diff}));$('cPrompt').value=d.prompt;$('cClaude').hidden=false;$('doGen').parentElement.hidden=true;$('cPaste').value='';$('cClaude').scrollIntoView({behavior:'smooth',block:'start'})}
+ catch(e){$('genErr').textContent=errText(e);SFX.bad()}
+}
+const resetClaude=()=>{$('cClaude').hidden=true;$('doGen').parentElement.hidden=false};
+['cTopic'].forEach(id=>$(id).addEventListener('input',resetClaude));['nMinus','nPlus','cDiff'].forEach(id=>$(id).addEventListener('click',()=>{if(!$('cClaude').hidden)resetClaude()}));
+$('cCopy').onclick=async()=>{
+ SFX.click();const p=$('cPrompt').value;
+ try{await navigator.clipboard.writeText(p);toast(t('promptCopied'))}catch(e){$('cPrompt').closest('details').open=true;$('cPrompt').select()}
+ window.open('https://claude.ai/new','_blank','noopener');
+};
+$('cImport').onclick=async()=>{
+ const topic=$('cTopic').value.trim(),raw=$('cPaste').value.trim();if(!raw){$('cPaste').focus();SFX.bad();return}
+ $('cImport').disabled=true;$('genErr').textContent='';
+ try{const d=await api('/api/quizzes',{method:'POST',body:{topic:topic||'Quiz',n:nq,diff,raw}});H=[d.quiz,...H];toast(t('saved'));$('cClaude').hidden=true;await hostRoom(d.quiz.id)}
+ catch(e){$('genErr').textContent=errText(e);SFX.bad()}
+ finally{$('cImport').disabled=false}
+};
 $('doGen').onclick=async()=>{
  const topic=$('cTopic').value.trim();if(!topic){$('cTopic').focus();return}
+ if(!AI){SFX.click();return claudeFlow(topic)}
  SFX.go();$('loadTxt').textContent=t('writing');$('loadSub').textContent=t('loadSub');show('sLoad');
  try{const d=await api('/api/quizzes',{method:'POST',body:{topic,n:nq,diff}});H=[d.quiz,...H];toast(t('saved'));await hostRoom(d.quiz.id)}
  catch(e){show('sCreate',false);$('genErr').textContent=errText(e);SFX.bad()}

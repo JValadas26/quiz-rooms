@@ -65,6 +65,12 @@
     </div>
   </div>
   <div class="row" style="margin-top:26px"><button class="big" id="doGen"></button></div>
+  <div class="card claude" id="cClaude" hidden>
+    <div class="cstep"><span class="num">1</span><button class="big" id="cCopy" type="button"></button></div>
+    <details class="note"><summary data-t="seePrompt"></summary><textarea class="txt" id="cPrompt" rows="6" readonly></textarea></details>
+    <div class="cstep"><span class="num">2</span><textarea class="txt" id="cPaste" rows="5"></textarea></div>
+    <button class="big" id="cImport" type="button" style="width:100%"></button>
+  </div>
   <p class="note err" id="genErr"></p>
 </section>
 
