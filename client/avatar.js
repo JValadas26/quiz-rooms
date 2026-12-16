@@ -1,5 +1,5 @@
 /* Avatars drawn with DiceBear (MIT) using the "Big Smile" style by Ashley Seo (CC BY 4.0).
-   Bundled into public/avatar.js with `npm run build:avatar`. */
+   Bundled into public/vendor.js with `npm run build:vendor`. */
 import { createAvatar } from "@dicebear/core";
 import * as bigSmile from "@dicebear/big-smile";
 

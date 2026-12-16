@@ -1,7 +1,7 @@
 // Avatars: 0-15 are presets, 16 and up encode a custom Big Smile character (8*13*8*8*8*9*8 combinations).
 const AV_MAX = 16 + 8 * 13 * 8 * 8 * 8 * 9 * 8 - 1;
 /* One live game room. The server holds the answers and the clock, so clients cannot cheat. */
-const DEF = { max: 20, timer: 20, pts: 1, speed: true, shuf: true, lb: true, auto: false, hostPlay: true };
+const DEF = { max: 20, timer: 20, pts: 1, speed: true, shuf: true, lb: true, auto: false, hostPlay: true, big: false };
 const TIMERS = [0, 10, 20, 30, 60]; // 0 = no timer: the question stays until everyone answers or the host moves on
 const ROOM_TTL = 6 * 3600e3;
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -79,7 +79,8 @@ export class Room {
         max: Math.max(2, Math.min(50, s.max | 0 || this.set.max)),
         timer: TIMERS.includes(s.timer) ? s.timer : this.set.timer,
         pts: [0, 1, 2].includes(s.pts) ? s.pts : this.set.pts,
-        speed: !!s.speed, shuf: !!s.shuf, lb: !!s.lb, auto: !!s.auto, hostPlay: !!s.hostPlay,
+        // big = questions only on the host screen; phones get just the four shapes, and the host presents rather than plays
+        speed: !!s.speed, shuf: !!s.shuf, lb: !!s.lb, auto: !!s.auto, big: !!s.big, hostPlay: !s.big && !!s.hostPlay,
       };
       return this.broadcast();
     }
@@ -236,10 +237,12 @@ export class Room {
 
   broadcast() {
     const v = this.view();
+    // In host-screen mode players' phones never receive the question or answer texts.
+    const pad = this.set.big && v.q ? { ...v, q: { t: null, a: [null, null, null, null], img: null }, f: null } : v;
     for (const [ws, pid] of this.socks) {
       const p = this.players.get(pid);
       const mine = p && this.qi >= 0 ? p.ans[this.qi] : null;
-      this.send(ws, { ...v, you: pid, host: !!p?.isHost, my: mine ? mine.c : null });
+      this.send(ws, { ...(p?.isHost ? v : pad), you: pid, host: !!p?.isHost, my: mine ? mine.c : null });
     }
   }
 }

@@ -265,6 +265,7 @@ async function api(req, env, url) {
     const n = Math.max(3, Math.min(30, b.n | 0 || 10));
     const diff = Math.max(0, Math.min(2, b.diff | 0));
     if (!topic) return err(400, "bad_topic");
+    if (env.MOCK_AI !== "1" && !env.ANTHROPIC_API_KEY) return err(503, "ai_not_configured");
     let quiz;
     try { quiz = await writeQuiz(env, topic, n, diff); } catch (e) { console.error("generation failed", e?.message); return err(502, "generation_failed"); }
     if (quiz.qs.length < 2) return err(502, "generation_failed");

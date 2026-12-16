@@ -7,7 +7,7 @@
     "deploy": "wrangler deploy",
     "db:init": "wrangler d1 execute quiz-rooms --remote --file=schema.sql",
     "db:init:local": "wrangler d1 execute quiz-rooms --local --file=schema.sql",
-    "build:avatar": "esbuild client/avatar.js --bundle --minify --format=iife --outfile=public/avatar.js"
+    "build:vendor": "esbuild client/vendor.js --bundle --minify --format=iife --outfile=public/vendor.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
@@ -17,6 +17,7 @@
     "@dicebear/collection": "^9.4.3",
     "@dicebear/core": "^9.4.3",
     "esbuild": "^0.28.2",
+    "qrcode-generator": "^2.0.4",
     "wrangler": "^4.174.0"
   }
 }

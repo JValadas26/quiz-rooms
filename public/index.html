@@ -73,7 +73,7 @@
 <section id="sLobby">
   <div class="lob">
     <div class="card">
-      <div class="code"><span class="disp" id="lCode"></span><button class="ib" id="lCopy" aria-label="Copy"></button></div>
+      <div class="join"><div class="code"><span class="disp" id="lCode"></span><button class="ib" id="lCopy" aria-label="Copy"></button></div><button class="qr" id="lQr" aria-label="QR code"></button></div>
       <div class="qt"><div class="cat" id="lCat"></div><div><h2 id="lTitle"></h2><p class="note" id="lMeta" style="margin:4px 0 0"></p></div></div>
       <div class="row" style="justify-content:space-between;margin-top:18px"><div class="count" id="lCount"></div></div>
       <div class="players" id="lPlayers"></div>
@@ -145,6 +145,8 @@
   <div class="hostbar" id="qHost"></div>
 </section>
 
+<div class="qrbig" id="qrBig" hidden><div id="qrBigIn"></div><b id="qrBigCode" class="disp"></b></div>
+
 <section id="sRes"><div class="res" id="rBox"></div><div class="hostbar" id="rHost" style="justify-content:center"></div></section>
 
 <section id="sLB"><div class="title2" style="justify-content:center"><svg class="ic" style="width:40px;height:40px;color:var(--acc)" viewBox="0 0 24 24" id="lbIc"></svg><h2 data-t="board"></h2></div><div class="lb" id="lbList"></div><div class="hostbar" id="lbHost" style="justify-content:center"></div></section>
@@ -162,7 +164,7 @@
 
 <canvas id="fx"></canvas>
 <div class="toast" id="toast" role="status"></div>
-<script src="/avatar.js" defer></script>
+<script src="/vendor.js" defer></script>
 <script src="/app.js" defer></script>
 </body>
 </html>
