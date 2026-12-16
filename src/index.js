@@ -139,22 +139,6 @@ Rules:
 Return exactly ${n} questions.`;
 }
 
-/* The same brief, for pasting into Claude on claude.ai: the person's own Claude writes the quiz. */
-function chatPrompt(topic, n, diff) {
-  return `${quizPrompt(topic, n, diff)}
-
-Reply with only one JSON code block in exactly this shape, and nothing else:
-{"title":{"en":"…","pt":"…"},"category":"one of: ${CATS.join(", ")}","questions":[{"q":{"en":"…","pt":"…"},"a":[{"en":"…","pt":"…"},{"en":"…","pt":"…"},{"en":"…","pt":"…"},{"en":"…","pt":"…"}],"c":0,"f":{"en":"…","pt":"…"},"s":["…","…","…"]}]}`;
-}
-
-/* Reads the quiz JSON out of a pasted Claude reply (code fences and surrounding text allowed). */
-function parsePasted(raw) {
-  const t = String(raw || "");
-  const a = t.indexOf("{"), b = t.lastIndexOf("}");
-  if (a < 0 || b <= a) return null;
-  try { return cleanQuiz(JSON.parse(t.slice(a, b + 1))); } catch { return null; }
-}
-
 async function writeQuiz(env, topic, n, diff) {
   if (env.MOCK_AI === "1") return mockQuiz(topic, n);
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
@@ -279,35 +263,18 @@ async function api(req, env, url) {
 
   if (p === "/api/config" && m === "GET") return json({ ai: env.MOCK_AI === "1" || !!env.ANTHROPIC_API_KEY });
 
-  if (p === "/api/prompt" && m === "GET") {
-    if (!user) return err(401, "login_required");
-    const topic = String(url.searchParams.get("topic") || "").trim().slice(0, 120);
-    const n = Math.max(3, Math.min(30, Number(url.searchParams.get("n")) | 0 || 10));
-    const diff = Math.max(0, Math.min(2, Number(url.searchParams.get("diff")) | 0));
-    if (!topic) return err(400, "bad_topic");
-    return json({ prompt: chatPrompt(topic, n, diff) });
-  }
-
   if (p === "/api/quizzes" && m === "POST") {
     if (!user) return err(401, "login_required");
-    const b = await readJson(req, 200000);
+    const b = await readJson(req);
     const topic = String(b.topic || "").trim().slice(0, 120);
     const n = Math.max(3, Math.min(30, b.n | 0 || 10));
     const diff = Math.max(0, Math.min(2, b.diff | 0));
     if (!topic) return err(400, "bad_topic");
+    if (env.MOCK_AI !== "1" && !env.ANTHROPIC_API_KEY) return err(503, "ai_not_configured");
+    if (!(await limit(env, "gen:" + user.id, 20, 86400e3))) return err(429, "rate_limited");
     let quiz;
-    if (typeof b.raw === "string") {
-      // A quiz written by the person's own Claude on claude.ai and pasted here.
-      if (!(await limit(env, "imp:" + user.id, 100, 86400e3))) return err(429, "rate_limited");
-      quiz = parsePasted(b.raw);
-      if (!quiz || quiz.qs.length < 2) return err(400, "bad_paste");
-      quiz.qs = quiz.qs.slice(0, 30);
-    } else {
-      if (env.MOCK_AI !== "1" && !env.ANTHROPIC_API_KEY) return err(503, "ai_not_configured");
-      if (!(await limit(env, "gen:" + user.id, 20, 86400e3))) return err(429, "rate_limited");
-      try { quiz = await writeQuiz(env, topic, n, diff); } catch (e) { console.error("generation failed", e?.message); return err(502, "generation_failed"); }
-      if (quiz.qs.length < 2) return err(502, "generation_failed");
-    }
+    try { quiz = await writeQuiz(env, topic, n, diff); } catch (e) { console.error("generation failed", e?.message); return err(502, "generation_failed"); }
+    if (quiz.qs.length < 2) return err(502, "generation_failed");
     quiz.topic = topic; quiz.diff = diff;
     const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO quizzes (id, user_id, category, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, user.id, quiz.cat, JSON.stringify(quiz), now()).run();

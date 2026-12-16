@@ -202,7 +202,6 @@ function paintStatic(){
  $('bHist').innerHTML=ic('hist');$('bSnd').innerHTML=ic(snd?'snd':'mute');
  $('nMinus').innerHTML=ic('minus');$('nPlus').innerHTML=ic('plus');$('lCopy').innerHTML=ic('copy');
  document.querySelectorAll('[data-back]').forEach(b=>b.innerHTML=ic('back'));
- $('cCopy').innerHTML=ic('copy')+'<span></span>';$('cCopy').lastChild.textContent=t('claudeGo');$('cPaste').placeholder=t('pastePh');$('cImport').innerHTML=ic('spark')+'<span></span>';$('cImport').lastChild.textContent=t('gen');
  $('avRnd').innerHTML=ic('dice');$('avOk').innerHTML=ic('check')+'<span></span>';$('avOk').lastChild.textContent=t('save');
  document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic);e.style.display='contents'});
  $('lbIc').innerHTML=P.trophy;
@@ -219,7 +218,9 @@ $('bSnd').onclick=()=>{snd=!snd;try{localStorage.setItem('qz.snd',snd?'1':'0')}c
 $('bHist').onclick=()=>{SFX.click();if(!ME){openAuth('login',()=>{loadHist().then(()=>{renderHist();show('sHist')})});return}loadHist().then(renderHist);renderHist();show('sHist')};
 $('home').onclick=()=>{leave();show('sHome',false);hist.length=0};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{SFX.click();if(['sLobby','sWait'].includes(curSec))leave();show(hist.pop()||'sHome',false)});
-$('goCreate').onclick=()=>{SFX.click();if(!ME){openAuth('login',()=>{show('sCreate')});toast(t('needLogin'));return}$('genErr').textContent='';show('sCreate');setTimeout(()=>$('cTopic').focus(),50)};
+// Without AI on the server, quizzes are added to the account from outside (see scripts/add-quiz.mjs), so "create room" goes straight to them.
+const openMine=()=>{loadHist().then(renderHist);renderHist();show('sHist')};
+$('goCreate').onclick=()=>{SFX.click();if(!ME){openAuth('login',()=>{AI?show('sCreate'):openMine()});toast(t('needLogin'));return}if(!AI){openMine();return}$('genErr').textContent='';show('sCreate');setTimeout(()=>$('cTopic').focus(),50)};
 $('nMinus').onclick=()=>{nq=clamp(nq-1,3,30);$('nVal').textContent=nq;SFX.click()};
 $('nPlus').onclick=()=>{nq=clamp(nq+1,3,30);$('nVal').textContent=nq;SFX.click()};
 $('jCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
@@ -227,31 +228,10 @@ $('jCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('goJoin').click()
 $('cTopic').addEventListener('keydown',e=>{if(e.key==='Enter')$('doGen').click()});
 
 /* ---------- generate ---------- */
-/* Without an API key on the server, the person's own Claude (claude.ai) writes the quiz:
-   copy the prompt, paste it in Claude, paste the answer back here. */
+/* AI = the server can write quizzes itself (an API key is set). */
 let AI=true;fetch('/api/config').then(r=>r.json()).then(d=>{AI=!!d.ai}).catch(()=>{});
-async function claudeFlow(topic){
- $('genErr').textContent='';
- try{const d=await api('/api/prompt?'+new URLSearchParams({topic,n:nq,diff}));$('cPrompt').value=d.prompt;$('cClaude').hidden=false;$('doGen').parentElement.hidden=true;$('cPaste').value='';$('cClaude').scrollIntoView({behavior:'smooth',block:'start'})}
- catch(e){$('genErr').textContent=errText(e);SFX.bad()}
-}
-const resetClaude=()=>{$('cClaude').hidden=true;$('doGen').parentElement.hidden=false};
-['cTopic'].forEach(id=>$(id).addEventListener('input',resetClaude));['nMinus','nPlus','cDiff'].forEach(id=>$(id).addEventListener('click',()=>{if(!$('cClaude').hidden)resetClaude()}));
-$('cCopy').onclick=async()=>{
- SFX.click();const p=$('cPrompt').value;
- try{await navigator.clipboard.writeText(p);toast(t('promptCopied'))}catch(e){$('cPrompt').closest('details').open=true;$('cPrompt').select()}
- window.open('https://claude.ai/new','_blank','noopener');
-};
-$('cImport').onclick=async()=>{
- const topic=$('cTopic').value.trim(),raw=$('cPaste').value.trim();if(!raw){$('cPaste').focus();SFX.bad();return}
- $('cImport').disabled=true;$('genErr').textContent='';
- try{const d=await api('/api/quizzes',{method:'POST',body:{topic:topic||'Quiz',n:nq,diff,raw}});H=[d.quiz,...H];toast(t('saved'));$('cClaude').hidden=true;await hostRoom(d.quiz.id)}
- catch(e){$('genErr').textContent=errText(e);SFX.bad()}
- finally{$('cImport').disabled=false}
-};
 $('doGen').onclick=async()=>{
  const topic=$('cTopic').value.trim();if(!topic){$('cTopic').focus();return}
- if(!AI){SFX.click();return claudeFlow(topic)}
  SFX.go();$('loadTxt').textContent=t('writing');$('loadSub').textContent=t('loadSub');show('sLoad');
  try{const d=await api('/api/quizzes',{method:'POST',body:{topic,n:nq,diff}});H=[d.quiz,...H];toast(t('saved'));await hostRoom(d.quiz.id)}
  catch(e){show('sCreate',false);$('genErr').textContent=errText(e);SFX.bad()}
