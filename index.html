@@ -189,6 +189,26 @@ input.txt:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-
 .empty .ic{width:44px;height:44px;stroke-width:1.4}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--pri);color:var(--onpri);padding:12px 18px;border-radius:12px;font-size:15px;transition:transform .3s cubic-bezier(.2,1.2,.4,1);z-index:9;max-width:calc(100% - 32px);box-shadow:var(--sh)}
 .toast.show{transform:translateX(-50%)}
+.pf{width:auto;padding:0 12px 0 4px;gap:8px;display:flex;border:1px solid var(--line);font-size:14px;font-weight:500}
+.pf .av{width:34px;height:34px}
+.pf span{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.acct .ic{width:18px;height:18px;color:var(--grn)}
+.acct a{color:var(--ink)}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.slot{background:var(--surf);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;outline:2px solid transparent;transition:outline-color .15s}
+.slot.sel{outline-color:var(--ink)}
+.slot .pic{aspect-ratio:16/10;background:var(--surf2);display:grid;place-items:center;position:relative;color:var(--mut)}
+.slot .pic img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.slot .pic .ic{width:30px;height:30px;stroke-width:1.4}
+.slot p{margin:0;padding:10px 12px 4px;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.slot .tools{display:flex;gap:6px;padding:6px 8px 10px;align-items:center}
+.slot .tools .ib{width:38px;height:38px;background:var(--bg);border:1px solid var(--line)}
+.slot .tools a.ib{text-decoration:none}
+.slot .tools small{margin-inline-start:auto;color:var(--mut);font-size:12px;padding-inline-end:4px}
+.scene img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;animation:in .4s}
+.lbtns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.lbtns .big{min-height:44px;font-size:15px;padding:0 16px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:8}
 .title2{display:flex;align-items:center;gap:10px;margin:4px 0 20px}
 .title2 h2{font-size:clamp(24px,3.4vw,32px)}
@@ -198,6 +218,7 @@ input.txt:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-
 <body>
 <header>
   <button class="logo" id="home" aria-label="Home"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="2" y="2" width="16" height="16" rx="4" fill="#f2545b"/><circle cx="31" cy="10" r="8" fill="#3d7bfd"/><path d="M10 22l8 8-8 8-8-8z" fill="#f2a93b"/><rect x="22" y="22" width="16" height="16" rx="4" fill="#1fb877"/></svg><span>Quizzo</span></button>
+  <button class="ib pf" id="bMe" aria-label="Profile"></button>
   <button class="ib" id="bHist" aria-label="History"></button>
   <button class="ib" id="bSnd" aria-label="Sound"></button>
   <button class="ib lang" id="bLang" aria-label="Language">EN</button>
@@ -261,6 +282,7 @@ input.txt:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-
       <div class="code"><span class="disp" id="lCode"></span><button class="ib" id="lCopy" aria-label="Copy"></button></div>
       <div class="qt"><div class="cat" id="lCat"></div><div><h2 id="lTitle"></h2><p class="note" id="lMeta" style="margin:4px 0 0"></p></div></div>
       <div class="row" style="justify-content:space-between;margin-top:18px"><div class="count" id="lCount"></div></div>
+      <div class="lbtns"><button class="big alt" id="lImgs"></button></div>
       <div class="players" id="lPlayers"></div>
       <p class="note" id="lNote"></p>
     </div>
@@ -277,6 +299,7 @@ input.txt:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-
     <input class="txt" id="pName" maxlength="16" autocomplete="off" aria-label="Name">
     <div class="avs" id="pAvs"></div>
     <button class="big" id="pGo" style="width:100%"></button>
+    <div class="acct" id="pAcct"></div>
   </div>
 </section>
 
@@ -295,6 +318,13 @@ input.txt:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-
 
 <section id="sEnd"><div class="title2" style="justify-content:center"><h2 id="eTitle"></h2></div><div class="podium" id="ePod"></div><div class="lb" id="eList"></div><div class="hostbar" id="eHost" style="justify-content:center"></div></section>
 
+<section id="sImg">
+  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="images"></h2></div>
+  <p class="note" id="iNote" style="margin:-8px 0 16px"></p>
+  <div class="imgs" id="iList"></div>
+  <input type="file" id="iFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+</section>
+
 <section id="sHist">
   <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="history"></h2></div>
   <div class="hcats" id="hCats"></div>
@@ -308,8 +338,8 @@ input.txt:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-
 {
 /* ---------- text ---------- */
 const T={
- en:{hero:'Make a quiz on <span>anything</span>. Play it live.',create:'Create room',join:'Join',newQuiz:'New quiz',topicPh:'Topic…',gen:'Create quiz',writing:'Claude is writing your quiz',checking:'Checking facts and translating',start:'Start',enter:'Enter',namePh:'Your name',board:'Leaderboard',history:'History',waitHost:'Waiting for the host…',full:'This room is full',kicked:'You were removed from the room',noRoom:'Room not found yet — check the code',copied:'Code copied',solo:'Live rooms need the shared page on claude.ai. You can still play here.',needClaude:'Quiz generation is not available in this view.',genFail:'Could not create the quiz. Try again.',rate:'Too many requests — wait a moment.',correct:'Correct!',wrong:'Not this time',late:'Time’s up',winner:'Winner',again:'Play again',saved:'Saved to history',empty:'No quizzes yet',all:'All',q:'Q',players:'players',noHist:'History needs the shared page on claude.ai.',share:'Share this page so friends can join with the code.',deleted:'Deleted',sec:'s',lTopic:'Topic',lCount:'Questions',lDiff:'Difficulty',or:'or join with a code'},
- pt:{hero:'Cria um quiz sobre <span>qualquer coisa</span>. Joga em direto.',create:'Criar sala',join:'Entrar',newQuiz:'Novo quiz',topicPh:'Tema…',gen:'Criar quiz',writing:'O Claude está a escrever o teu quiz',checking:'A verificar factos e a traduzir',start:'Começar',enter:'Entrar',namePh:'O teu nome',board:'Classificação',history:'Histórico',waitHost:'À espera do anfitrião…',full:'Esta sala está cheia',kicked:'Foste removido da sala',noRoom:'Sala ainda não encontrada — verifica o código',copied:'Código copiado',solo:'As salas ao vivo precisam da página partilhada no claude.ai. Podes jogar aqui na mesma.',needClaude:'A geração de quizzes não está disponível nesta vista.',genFail:'Não foi possível criar o quiz. Tenta outra vez.',rate:'Demasiados pedidos — espera um pouco.',correct:'Certo!',wrong:'Desta vez não',late:'Acabou o tempo',winner:'Vencedor',again:'Jogar outra vez',saved:'Guardado no histórico',empty:'Ainda não há quizzes',all:'Todos',q:'P',players:'jogadores',noHist:'O histórico precisa da página partilhada no claude.ai.',share:'Partilha esta página para os amigos entrarem com o código.',deleted:'Apagado',sec:'s',lTopic:'Tema',lCount:'Perguntas',lDiff:'Dificuldade',or:'ou entra com um código'}
+ en:{hero:'Make a quiz on <span>anything</span>. Play it live.',create:'Create room',join:'Join',newQuiz:'New quiz',topicPh:'Topic…',gen:'Create quiz',writing:'Claude is writing your quiz',checking:'Checking facts and translating',start:'Start',enter:'Enter',namePh:'Your name',board:'Leaderboard',history:'History',waitHost:'Waiting for the host…',full:'This room is full',kicked:'You were removed from the room',noRoom:'Room not found yet — check the code',copied:'Code copied',solo:'Live rooms need the shared page on claude.ai. You can still play here.',needClaude:'Quiz generation is not available in this view.',genFail:'Could not create the quiz. Try again.',rate:'Too many requests — wait a moment.',correct:'Correct!',wrong:'Not this time',late:'Time’s up',winner:'Winner',again:'Play again',saved:'Saved to history',empty:'No quizzes yet',all:'All',q:'Q',players:'players',noHist:'History needs the shared page on claude.ai.',share:'Share this page so friends can join with the code.',deleted:'Deleted',sec:'s',lTopic:'Topic',lCount:'Questions',lDiff:'Difficulty',or:'or join with a code',images:'Images',imgHelp:'Search, then paste (Ctrl+V), drop or upload a photo for each question. Pick one that does not give the answer away.',imgLocal:'Image upload is not available in this view: images will only show on your screen.',imgFail:'Could not upload the image.',welcome:'Welcome! What should we call you?',profile:'Your profile',save:'Save',signedIn:'Signed in with your Claude account',signedOut:'Not signed in. Log in to save your profile and history.',login:'Log in'},
+ pt:{hero:'Cria um quiz sobre <span>qualquer coisa</span>. Joga em direto.',create:'Criar sala',join:'Entrar',newQuiz:'Novo quiz',topicPh:'Tema…',gen:'Criar quiz',writing:'O Claude está a escrever o teu quiz',checking:'A verificar factos e a traduzir',start:'Começar',enter:'Entrar',namePh:'O teu nome',board:'Classificação',history:'Histórico',waitHost:'À espera do anfitrião…',full:'Esta sala está cheia',kicked:'Foste removido da sala',noRoom:'Sala ainda não encontrada — verifica o código',copied:'Código copiado',solo:'As salas ao vivo precisam da página partilhada no claude.ai. Podes jogar aqui na mesma.',needClaude:'A geração de quizzes não está disponível nesta vista.',genFail:'Não foi possível criar o quiz. Tenta outra vez.',rate:'Demasiados pedidos — espera um pouco.',correct:'Certo!',wrong:'Desta vez não',late:'Acabou o tempo',winner:'Vencedor',again:'Jogar outra vez',saved:'Guardado no histórico',empty:'Ainda não há quizzes',all:'Todos',q:'P',players:'jogadores',noHist:'O histórico precisa da página partilhada no claude.ai.',share:'Partilha esta página para os amigos entrarem com o código.',deleted:'Apagado',sec:'s',lTopic:'Tema',lCount:'Perguntas',lDiff:'Dificuldade',or:'ou entra com um código',images:'Imagens',imgHelp:'Pesquisa e depois cola (Ctrl+V), arrasta ou carrega uma foto para cada pergunta. Escolhe uma que não revele a resposta.',imgLocal:'O carregamento de imagens não está disponível nesta vista: as imagens só aparecem no teu ecrã.',imgFail:'Não foi possível carregar a imagem.',welcome:'Bem-vindo! Como te chamamos?',profile:'O teu perfil',save:'Guardar',signedIn:'Sessão iniciada com a tua conta Claude',signedOut:'Sem sessão iniciada. Entra para guardar o perfil e o histórico.',login:'Iniciar sessão'}
 };
 let lang='en';try{lang=localStorage.getItem('qz.lang')||'en'}catch(e){}
 const t=k=>T[lang][k]||T.en[k]||k;
@@ -332,6 +362,7 @@ const P={
  topic:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',hash:'<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>',
  gauge:'<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',hourglass:'<path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9"/>',
+ img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',login:'<path d="M10 3H5v18h5M14 17l5-5-5-5M19 12H8"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
 };
 const ic=(n,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -412,9 +443,9 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l--
 /* ---------- capabilities ---------- */
 let roomNS=null,sample=null,db=null,user=null,uid=null,croom=null;
 const cu=n=>window.claude&&typeof window.claude.use==='function'?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-const capP={room:cu('room'),sample:cu('sample'),db:cu('db'),user:cu('user')};
+const capP={room:cu('room'),sample:cu('sample'),db:cu('db'),user:cu('user'),assets:cu('assets')};
 capP.sample.then(s=>sample=s);
-Promise.all([capP.db,capP.user]).then(async([d,u])=>{db=d;user=u;try{uid=u?await u.id():null}catch(e){uid=null}loadHist()});
+Promise.all([capP.db,capP.user]).then(async([d,u])=>{db=d;user=u;try{uid=u?await u.id():null}catch(e){uid=null}loadHist();loadProfile()});
 
 /* ---------- static UI ---------- */
 function paintStatic(){
@@ -456,7 +487,7 @@ $('cTopic').addEventListener('keydown',e=>{if(e.key==='Enter')$('doGen').click()
 function validQuiz(j){
  if(!j||!Array.isArray(j.questions))return null;
  const str=o=>o&&typeof o==='object'&&typeof o.en==='string'&&o.en.trim()?{en:o.en.trim().slice(0,220),pt:String(o.pt||o.en).trim().slice(0,220)}:null;
- const qs=[];for(const q of j.questions){const qq=str(q.q),a=Array.isArray(q.a)?q.a.map(str):[];const c=q.c|0;if(!qq||a.length!==4||a.some(x=>!x)||c<0||c>3)continue;qs.push({q:qq,a,c,f:str(q.f)||{en:'',pt:''}})}
+ const qs=[];for(const q of j.questions){const qq=str(q.q),a=Array.isArray(q.a)?q.a.map(str):[];const c=q.c|0;if(!qq||a.length!==4||a.some(x=>!x)||c<0||c>3)continue;qs.push({q:qq,a,c,f:str(q.f)||{en:'',pt:''},s:String(q.s||'').slice(0,80)})}
  if(qs.length<2)return null;
  return{title:str(j.title)||{en:'Quiz',pt:'Quiz'},cat:catOf(String(j.category||'')),qs};
 }
@@ -477,10 +508,11 @@ Rules:
 - Put the correct answer at a random position (c = 0..3), spread across positions.
 - Write every text in English (en) and European Portuguese (pt, pt-PT spelling).
 - "f" is one short true sentence that explains the answer, shown after the reveal.
+- "s" is a short English image-search phrase (2-5 words) for a real photo that sets the scene for the question WITHOUT showing, naming or hinting at the correct answer (e.g. for "Which planet is largest?" use "night sky telescope", never "Jupiter").
 - "category": exactly one of science, history, geography, sports, music, arts, screen, tech, nature, food, language, general.
 
 Return only JSON:
-{"title":{"en":"...","pt":"..."},"category":"...","questions":[{"q":{"en":"...","pt":"..."},"a":[{"en":"...","pt":"..."},{"en":"...","pt":"..."},{"en":"...","pt":"..."},{"en":"...","pt":"..."}],"c":0,"f":{"en":"...","pt":"..."}}]}`;
+{"title":{"en":"...","pt":"..."},"category":"...","questions":[{"q":{"en":"...","pt":"..."},"a":[{"en":"...","pt":"..."},{"en":"...","pt":"..."},{"en":"...","pt":"..."},{"en":"...","pt":"..."}],"c":0,"f":{"en":"...","pt":"..."},"s":"..."}]}`;
  try{
   let ws=false;try{ws=!!(await sample.limits())?.webSearch}catch(e){}
   if(ws)setTimeout(()=>{if(curSec==='sLoad')$('loadSub').textContent=t('checking')},6000);
@@ -505,11 +537,11 @@ async function loadHist(){
  const timer=setTimeout(()=>{if(!H.length)H=lsHist()},10000);
  try{const s=await c.get();clearTimeout(timer);H=s.docs.map(d=>d.data()).filter(x=>x&&x.qs);H.sort((a,b)=>(b.at||0)-(a.at||0));if(curSec==='sHist')renderHist()}catch(e){clearTimeout(timer);H=lsHist()}
 }
-async function saveQuiz(q){
- H=[q,...H.filter(x=>x.id!==q.id)];
+async function saveQuiz(q,quiet){
+ H=[q,...H.filter(x=>x.id!==q.id)];const clean=JSON.parse(JSON.stringify(q,(k,v)=>k==='loc'?undefined:v));
  const c=hcol();
- if(c){try{await c.doc(q.id).set(JSON.parse(JSON.stringify(q)));toast(t('saved'));return}catch(e){}}
- try{localStorage.setItem(LSK,JSON.stringify(H.slice(0,60)));toast(t('saved'))}catch(e){}
+ if(c){try{await c.doc(q.id).set(clean);if(!quiet)toast(t('saved'));return}catch(e){}}
+ try{localStorage.setItem(LSK,JSON.stringify(H.slice(0,60),(k,v)=>k==='loc'?undefined:v));if(!quiet)toast(t('saved'))}catch(e){}
 }
 async function delQuiz(id){
  H=H.filter(x=>x.id!==id);const c=hcol();
@@ -560,10 +592,10 @@ const myPeerId=()=>{const p=croom?croom.peers().find(x=>x.sameTab):null;return p
 async function openLobby(qz){
  leaveGame();role='host';QZ=qz;code=mkCode();
  G={ph:'lobby',qi:-1,sc:{},ans:{},pl:[],ban:[],names:{},avs:{},d:{},endsAt:0,order:null};
- me={name:'Host',av:0};
+ me={name:PROF.name||'Host',av:PROF.av|0};
  $('lCode').textContent=code;$('lTitle').textContent=L(qz.title);
  $('lCat').style.background=CATS[qz.cat].c;$('lCat').innerHTML=catIc(qz.cat);
- paintLobbyMeta();paintSets();paintPlayers();show('sLobby');musicOn(true);
+ paintLobbyMeta();paintSets();paintPlayers();paintImgBtn();show('sLobby');musicOn(true);
  $('lNote').textContent='';
  const rm=await joinRoom(code);
  if(!rm){$('lNote').textContent=t('solo');return}
@@ -608,9 +640,9 @@ let pubT=0;function pubSoon(){clearTimeout(pubT);pubT=setTimeout(pub,120)}
 function curQ(){return G&&G.order?QZ.qs[G.order[G.qi]]:null}
 function pub(){
  if(role!=='host'||!croom||!G)return;
- const st={ph:G.ph,qi:G.qi,n:QZ.qs.length,code,title:QZ.title,cat:QZ.cat,set:{timer:SET.timer,max:SET.max},pl:G.pl,nm:G.pl.map(id=>[G.names[id]||'?',G.avs[id]|0]),sc:G.sc,ban:G.ban,na:Object.keys(G.ans).length};
+ const st={ph:G.ph,qi:G.qi,n:QZ.qs.length,code,title:QZ.title,cat:QZ.cat,set:{timer:SET.timer,max:SET.max},pl:G.pl,nm:G.pl.map(id=>[G.names[id]||'?',G.avs[id]|0]),hn:me.name,ha:me.av,sc:G.sc,ban:G.ban,na:Object.keys(G.ans).length};
  const q=curQ();
- if(q&&G.ph!=='lobby'&&G.ph!=='end'){st.q={t:q.q,a:G.aOrd.map(i=>q.a[i])};if(G.ph==='q')st.left=Math.max(0,G.endsAt-Date.now());else{st.c=G.aOrd.indexOf(q.c);st.f=q.f;st.d=G.d;st.dist=G.dist}}
+ if(q&&G.ph!=='lobby'&&G.ph!=='end'){st.q={t:q.q,a:G.aOrd.map(i=>q.a[i]),img:okId(q.img)?q.img:null};if(G.ph==='q')st.left=Math.max(0,G.endsAt-Date.now());else{st.c=G.aOrd.indexOf(q.c);st.f=q.f;st.d=G.d;st.dist=G.dist}}
  if(JSON.stringify(st).length>3800){delete st.nm;delete st.f}
  croom.presence({r:'h',st}).catch(()=>{});
 }
@@ -653,7 +685,7 @@ function advance(){clearTimeout(hostTimer);if(!G)return;
 }
 function hostView(){
  const st={ph:G.ph,qi:G.qi,n:QZ.qs.length,sc:{...G.sc},nm:null,d:G.d,dist:G.dist};
- const q=curQ();if(q){st.q={t:q.q,a:G.aOrd.map(i=>q.a[i])};st.c=G.aOrd.indexOf(q.c);st.f=q.f;st.left=Math.max(0,G.endsAt-Date.now())}
+ const q=curQ();if(q){st.q={t:q.q,a:G.aOrd.map(i=>q.a[i]),img:q.img||null,loc:q.loc||null};st.c=G.aOrd.indexOf(q.c);st.f=q.f;st.left=Math.max(0,G.endsAt-Date.now())}
  st.cat=QZ.cat;st.names={...G.names,me:me.name};st.avs={...G.avs,me:me.av};st.pl=['me',...G.pl];
  if(!SET.hostPlay){st.pl=G.pl.slice();delete st.sc.me}
  return st;
@@ -661,19 +693,85 @@ function hostView(){
 function hostNextBtn(box){const b=el('button','big');b.innerHTML=ic('next');b.setAttribute('aria-label','Next');b.onclick=()=>{SFX.click();advance()};box.append(b)}
 function paintTally(){if(role!=='host'||curSec!=='sQ')return;const tl=document.querySelector('#qHost .tally span');if(tl)tl.textContent=`${Object.keys(G.ans).filter(k=>k!=='me').length} / ${G.pl.length}`}
 
+/* ===== IMAGES ===== */
+const okId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(x);
+let imgSel=0,assetsNS;capP.assets.then(a=>assetsNS=a);
+function paintImgBtn(){if(!QZ)return;const n=QZ.qs.filter(q=>q.img||q.loc).length;const b=$('lImgs');b.innerHTML=ic('img')+'<span></span>';b.lastChild.textContent=`${t('images')} ${n}/${QZ.qs.length}`}
+$('lImgs').onclick=()=>{SFX.click();imgSel=0;renderImgs();show('sImg')};
+function renderImgs(){
+ $('iNote').textContent=t('imgHelp')+(assetsNS?'':' '+t('imgLocal'));
+ const w=$('iList');w.innerHTML='';
+ QZ.qs.forEach((q,i)=>{
+  const s=el('div','slot'+(i===imgSel?' sel':''));s.onclick=()=>{imgSel=i;w.querySelectorAll('.slot').forEach((x,j)=>x.classList.toggle('sel',j===i))};
+  const pic=el('div','pic');const src=q.loc||(okId(q.img)?'/_blob/'+q.img:null);
+  if(src){const im=new Image();im.alt='';im.src=src;pic.append(im)}else pic.innerHTML=ic('img');
+  s.append(pic,el('p',null,(i+1)+'. '+L(q.q)));
+  const tl=el('div','tools');
+  const term=q.s||L(q.q).slice(0,60);
+  const a=el('a','ib');a.href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(term);a.target='_blank';a.rel='noopener';a.innerHTML=ic('search');a.title=term;a.setAttribute('aria-label','Search: '+term);
+  const u=el('button','ib');u.innerHTML=ic('upload');u.setAttribute('aria-label','Upload');u.onclick=e=>{e.stopPropagation();imgSel=i;$('iFile').click()};
+  tl.append(a,u);
+  if(src){const x=el('button','ib');x.innerHTML=ic('trash');x.setAttribute('aria-label','Remove');x.onclick=e=>{e.stopPropagation();delete q.img;delete q.loc;saveQuiz(QZ,true);renderImgs();paintImgBtn()};tl.append(x)}
+  tl.append(el('small',null,term));
+  s.append(tl);
+  s.addEventListener('dragover',e=>{e.preventDefault();s.classList.add('sel')});
+  s.addEventListener('drop',e=>{e.preventDefault();const f=[...(e.dataTransfer.files||[])].find(f=>f.type.startsWith('image/'));if(f){imgSel=i;setImg(f)}});
+  w.append(s);
+ });
+}
+$('iFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)setImg(f)};
+document.addEventListener('paste',e=>{if(curSec!=='sImg')return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.type.startsWith('image/'));if(it){e.preventDefault();setImg(it.getAsFile())}});
+async function shrink(file){
+ try{const bmp=await createImageBitmap(file);const k=Math.min(1,1280/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(e){return file}
+}
+async function setImg(file){
+ const i=imgSel,q=QZ&&QZ.qs[i];if(!q||!file)return;
+ const blob=await shrink(file);
+ if(assetsNS){try{const r=await assetsNS.upload(blob,{type:blob.type||'image/jpeg'});q.img=r.id;delete q.loc;SFX.ok();saveQuiz(QZ,true)}catch(e){toast(t('imgFail'));SFX.bad();return}}
+ else{q.loc=URL.createObjectURL(blob)}
+ if(imgSel<QZ.qs.length-1)imgSel++;
+ renderImgs();paintImgBtn();
+}
+
 /* ===== PLAYER ===== */
-let pCode='';
+let pCode='',pMode='profile';
+let PROF={name:'',av:0};try{const s=JSON.parse(localStorage.getItem('qz.me')||'{}');PROF={name:String(s.name||'').slice(0,16),av:s.av|0}}catch(e){}
+const pdoc=()=>db&&uid?db.doc('data/users/'+uid+'/profile'):null;
+async function loadProfile(){
+ const d=pdoc();
+ if(d){try{const sn=await d.get();if(sn.exists){const x=sn.data();if(x&&x.name){PROF={name:String(x.name).slice(0,16),av:x.av|0};try{localStorage.setItem('qz.me',JSON.stringify(PROF))}catch(e){}}}}catch(e){}}
+ if(!PROF.name&&user){try{const m=await user.me();const nm=String((m&&m.name)||'').split(' ')[0].slice(0,16);if(nm&&curSec==='sName'&&!$('pName').value)$('pName').value=nm}catch(e){}}
+ paintMe();if(curSec==='sName')paintAcct();
+ if(PROF.name&&curSec==='sName'&&pMode==='welcome'){show('sHome',false)}
+}
+async function saveProfile(){try{localStorage.setItem('qz.me',JSON.stringify(PROF))}catch(e){}const d=pdoc();if(d){try{await d.set({name:PROF.name,av:PROF.av})}catch(e){}}}
+function paintMe(){const b=$('bMe');b.innerHTML=PROF.name?avatar(PROF.av)+'<span></span>':ic('login')+'<span></span>';b.lastChild.textContent=PROF.name||t('login');b.style.paddingInlineStart=PROF.name?'4px':'12px'}
+function paintAcct(){const a=$('pAcct');a.innerHTML='';if(uid){a.innerHTML=ic('check')+'<span></span>';a.lastChild.textContent=t('signedIn')}else{a.append(el('span',null,t('signedOut')));const l=el('a','big alt');l.href='https://claude.ai/login';l.target='_blank';l.rel='noopener';l.innerHTML=ic('login')+'<span></span>';l.lastChild.textContent=t('login');l.style.minHeight='44px';l.style.textDecoration='none';a.append(l)}}
+function openProfile(mode){
+ pMode=mode;me={name:PROF.name,av:PROF.av|0};$('pName').value=PROF.name;
+ $('nCode').textContent=mode==='join'?pCode:mode==='welcome'?t('welcome'):t('profile');
+ $('nCode').style.color=mode==='join'?'var(--acc)':'';
+ $('pGo').lastChild.textContent=mode==='join'?t('enter'):t('save');
+ document.querySelector('#sName [data-back]').style.display=mode==='welcome'?'none':'';
+ paintAvs();paintAcct();show('sName');setTimeout(()=>$('pName').focus(),50);
+ if(!PROF.name&&user)user.me().then(m=>{const nm=String((m&&m.name)||'').split(' ')[0].slice(0,16);if(nm&&!$('pName').value)$('pName').value=nm}).catch(()=>{});
+}
+$('bMe').onclick=()=>{SFX.click();openProfile('profile')};
 $('goJoin').onclick=()=>{
  const c=$('jCode').value.trim().toUpperCase();if(c.length!==5){$('jCode').focus();SFX.bad();return}
- SFX.click();pCode=c;$('nCode').textContent=c;
- try{const s=JSON.parse(localStorage.getItem('qz.me')||'{}');if(s.name)$('pName').value=s.name;me.av=s.av|0}catch(e){}
- paintAvs();show('sName');setTimeout(()=>$('pName').focus(),50);
+ SFX.click();pCode=c;
+ if(PROF.name){me={...PROF};enterRoom();return}
+ openProfile('join');
 };
 function paintAvs(){const w=$('pAvs');w.innerHTML='';for(let i=0;i<16;i++){const b=el('button',i===me.av?'on':'');b.innerHTML=avatar(i);b.setAttribute('aria-label','Avatar '+(i+1));b.onclick=()=>{me.av=i;SFX.click();paintAvs()};w.append(b)}}
 $('pName').addEventListener('keydown',e=>{if(e.key==='Enter')$('pGo').click()});
 $('pGo').onclick=async()=>{
  const n=$('pName').value.trim().slice(0,16);if(!n){$('pName').focus();SFX.bad();return}
- me.name=n;try{localStorage.setItem('qz.me',JSON.stringify(me))}catch(e){}
+ me.name=n;PROF={name:n,av:me.av|0};saveProfile();paintMe();
+ if(pMode!=='join'){SFX.ok();show(pMode==='welcome'?'sHome':(hist.pop()||'sHome'),false);return}
+ enterRoom();
+};
+async function enterRoom(){
  leaveGame();role='player';SFX.join();
  $('wAv').innerHTML=avatar(me.av);$('wName').textContent=me.name;$('wCount').textContent='';$('wNote').textContent=t('waitHost');show('sWait');musicOn(true);
  const rm=await joinRoom(pCode);
@@ -694,7 +792,7 @@ function pView(st){
  const v={ph:st.ph,qi:st.qi|0,n:st.n|0,q:st.q,c:st.c,f:st.f,d:st.d||{},dist:st.dist,cat:catOf(String(st.cat||'')),sc:{},names:{},avs:{},pl:[]};
  const pl=Array.isArray(st.pl)?st.pl.map(String):[];const nm=Array.isArray(st.nm)?st.nm:[];
  pl.forEach((id,i)=>{v.pl.push(id);v.names[id]=String((nm[i]||[])[0]||'?').slice(0,16);v.avs[id]=(nm[i]||[])[1]|0;v.sc[id]=+((st.sc||{})[id])||0});
- if(st.sc&&'me' in st.sc){v.pl.push('host');v.names.host='Host';v.avs.host=0;v.sc.host=+st.sc.me||0;if(v.d&&'me' in v.d)v.d={...v.d,host:v.d.me}}
+ if(st.sc&&'me' in st.sc){v.pl.push('host');v.names.host=String(st.hn||'Host').slice(0,16);v.avs.host=st.ha|0;v.sc.host=+st.sc.me||0;if(v.d&&'me' in v.d)v.d={...v.d,host:v.d.me}}
  v.self=myPeer;v.left=st.endAt?Math.max(0,st.endAt-Date.now()):0;
  return v;
 }
@@ -728,13 +826,13 @@ function sendAnswer(i,qi){
 
 /* ===== shared renderers ===== */
 let lastView=null;
-function rerender(){paintLobbyMeta();if(G&&curSec==='sLobby'){paintSets();paintPlayers()}if(curSec==='sHist')renderHist();if(!lastView)return;
+function rerender(){paintLobbyMeta();if(G&&curSec==='sLobby'){paintSets();paintPlayers()}if(curSec==='sHist')renderHist();if(curSec==='sImg')renderImgs();if(curSec==='sName')paintAcct();if(QZ&&role==='host')paintImgBtn();paintMe();if(!lastView)return;
  const v=lastView;if(curSec==='sQ')renderQ(v,true);else if(curSec==='sRes')renderRes(v);else if(curSec==='sLB')renderLB(v);else if(curSec==='sEnd')renderEnd(v)}
 function renderQ(v,keep){
  lastView=v;clearInterval(tickT);
  $('qNum').textContent=`${(v.qi|0)+1} / ${v.n}`;
  $('qText').textContent=L(v.q&&v.q.t);
- if(!keep)$('qScene').innerHTML=scene(v.cat,(v.qi|0)+7*(v.n|0)+String(L(v.q&&v.q.t)).length);
+ if(!keep){const sc=$('qScene');sc.innerHTML=scene(v.cat,(v.qi|0)+7*(v.n|0)+String(L(v.q&&v.q.t)).length);const src=v.q&&(v.q.loc||(okId(v.q.img)?'/_blob/'+v.q.img:null));if(src){const im=new Image();im.alt='';im.onload=()=>{sc.innerHTML='';sc.append(im)};im.src=src}}
  const box=$('qAns');box.innerHTML='';
  const canPlay=role==='player'||(role==='host'&&SET.hostPlay);
  (v.q?v.q.a:[]).forEach((a,i)=>{const b=el('button','an c'+i+(myAns!=null?(myAns===i?' pick':' dim'):''));b.innerHTML=shape(i);b.append(el('span',null,L(a)));
@@ -788,7 +886,8 @@ function renderEnd(v){
  show('sEnd',false);
 }
 
-paintStatic();
+paintStatic();paintMe();
+if(!PROF.name)openProfile('welcome');
 }
 </script>
 </body>
