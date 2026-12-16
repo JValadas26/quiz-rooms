@@ -1,8 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-// Avatars: 0-15 are presets, 16 and up encode a custom character (12*6*6*6*7*8 combinations).
-const AV_MAX = 16 + 12 * 6 * 6 * 6 * 7 * 8 - 1;
+// Avatars: 0-15 are presets, 16 and up encode a custom Big Smile character (8*13*8*8*8*9*8 combinations).
+const AV_MAX = 16 + 8 * 13 * 8 * 8 * 8 * 9 * 8 - 1;
 export { Room } from "./room.js";
 
 /* ---------------- helpers ---------------- */

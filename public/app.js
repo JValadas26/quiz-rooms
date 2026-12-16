@@ -27,7 +27,7 @@ const P={
  gauge:'<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  inf:'<path d="M7 8.5a3.5 3.5 0 1 0 0 7c2.5 0 7.5-7 10-7a3.5 3.5 0 1 1 0 7c-2.5 0-7.5-7-10-7z"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',hourglass:'<path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9"/>',
  img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',login:'<path d="M10 3H5v18h5M14 17l5-5-5-5M19 12H8"/>',
- brush:'<path d="M18.4 3.6a2 2 0 0 1 2.8 2.8L12 15.6 8.4 12z"/><path d="M8.4 12C5 12 4 15 4 17c0 1.5-1 2.5-2 3 4 1 9 0 10-4.4"/>',pal:'<path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/>',ear:'<circle cx="12" cy="14" r="7"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/>',mouth:'<path d="M5 10q7 9 14 0z"/>',hat:'<path d="M4 18L3 7l5 4 4-7 4 7 5-4-1 11z"/>',frame:'<rect x="4" y="4" width="16" height="16" rx="4"/>',dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',hair:'<path d="M4 14c0-6 3.6-10 8-10s8 4 8 10"/><path d="M4 14c3 0 6-2 7-6 1 3 4 5 9 6"/>',glasses:'<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 13L5 8M20.5 13L19 8"/>',brush:'<path d="M18.4 3.6a2 2 0 0 1 2.8 2.8L12 15.6 8.4 12z"/><path d="M8.4 12C5 12 4 15 4 17c0 1.5-1 2.5-2 3 4 1 9 0 10-4.4"/>',pal:'<path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/>',ear:'<circle cx="12" cy="14" r="7"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/>',mouth:'<path d="M5 10q7 9 14 0z"/>',hat:'<path d="M4 18L3 7l5 4 4-7 4 7 5-4-1 11z"/>',frame:'<rect x="4" y="4" width="16" height="16" rx="4"/>',dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
 };
 const ic=(n,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -65,43 +65,14 @@ function scene(cat,seed){
 }
 
 /* avatars */
-/* Avatars: 0-15 are the classic presets; 16 and up encode a custom character
-   (colour, ears, eyes, mouth, hat, background) in one number. */
-const AVC=['#f2545b','#3d7bfd','#f2a93b','#1fb877','#db2777','#7c3aed','#0891b2','#ea580c','#65a30d','#475569','#c08457','#f472b6'];
-const AVBG=['none','#ffe4e1','#dbeafe','#fef3c7','#dcfce7','#ede9fe','#1f2937','#fde68a'];
-const AVN=[12,6,6,6,7,8];
+/* Avatars: DiceBear "Big Smile" characters (public/avatar.js). 0-15 are presets; 16 and up encode a
+   custom character (skin, hair, hair colour, eyes, mouth, accessory, background) in one number. */
+const AVN=QZAV.N;
 const AV_MAX=16+AVN.reduce((a,b)=>a*b,1)-1;
-function avDecode(v){v=Math.abs(v|0);if(v<16)return[v%8,(v>>1)%4,0,v<8?0:1,0,0];if(v>AV_MAX)v=AV_MAX;v-=16;return AVN.map(n=>{const r=v%n;v=Math.floor(v/n);return r})}
+const AV_PRE=[[0,2,6,0,0,0,0],[3,6,4,3,7,0,1],[6,12,0,0,4,2,2],[1,10,3,4,0,1,3],[7,8,1,0,2,0,4],[2,1,5,1,4,6,5],[4,3,6,0,7,0,6],[5,4,0,3,0,3,7],[0,9,7,4,4,0,0],[6,7,2,0,0,8,1],[2,0,1,1,7,0,2],[3,11,4,0,2,2,3],[1,5,7,3,4,0,4],[7,10,0,4,0,1,5],[4,2,5,0,6,0,6],[5,6,6,1,7,0,7]];
+function avDecode(v){v=Math.abs(v|0);if(v<16)return AV_PRE[v].slice();if(v>AV_MAX)v=AV_MAX;v-=16;return AVN.map(n=>{const r=v%n;v=Math.floor(v/n);return r})}
 function avEncode(p){let v=0,m=1;AVN.forEach((n,i)=>{v+=((p[i]|0)%n)*m;m*=n});return 16+v}
-function avatar(v){
- const [ci,ea,ey,mo,ha,bg]=Array.isArray(v)?v:avDecode(v),c=AVC[ci],k='#10292c';
- const ears=[`<circle cx="14" cy="14" r="9" fill="${c}"/><circle cx="50" cy="14" r="9" fill="${c}"/>`,
-  `<path d="M8 22L14 2l12 12zM56 22L50 2 38 14z" fill="${c}"/>`,
-  `<path d="M32 8V0" stroke="${c}" stroke-width="4"/><circle cx="32" cy="2" r="4" fill="#ffd23f"/>`,
-  `<path d="M14 14C10 6 16 2 20 8M50 14c4-8-2-12-6-6" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-  `<ellipse cx="21" cy="8" rx="5" ry="12" fill="${c}"/><ellipse cx="43" cy="8" rx="5" ry="12" fill="${c}"/><ellipse cx="21" cy="9" rx="2" ry="8" fill="#fff" opacity=".4"/><ellipse cx="43" cy="9" rx="2" ry="8" fill="#fff" opacity=".4"/>`,
-  ''][ea];
- const eye=(x,t)=>[`<circle cx="${x}" cy="32" r="5" fill="#fff"/><circle cx="${x+1}" cy="33" r="2.6" fill="${k}"/>`,
-  `<path d="M${x-4} 34q4-6 8 0" stroke="${k}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-  `<circle cx="${x}" cy="32" r="5" fill="#fff"/><path d="M${x-5} 32a5 5 0 0 1 10 0z" fill="${c}"/><path d="M${x-5} 32h10" stroke="${k}" stroke-width="1.6"/><circle cx="${x}" cy="34" r="2" fill="${k}"/>`,
-  `<circle cx="${x}" cy="32" r="7" fill="#fff"/><circle cx="${x}" cy="33" r="4.5" fill="${k}"/><circle cx="${x+1.6}" cy="31" r="1.6" fill="#fff"/>`][t];
- const eyes=ey<4?eye(24,ey)+eye(40,ey):ey===4?eye(24,0)+eye(40,1):eye(24,0)+eye(40,0)+`<circle cx="24" cy="32" r="7.5" fill="none" stroke="${k}" stroke-width="2"/><circle cx="40" cy="32" r="7.5" fill="none" stroke="${k}" stroke-width="2"/><path d="M31.5 32h1" stroke="${k}" stroke-width="2"/>`;
- const mouth=[`<path d="M24 42q8 7 16 0" stroke="${k}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-  `<ellipse cx="32" cy="43" rx="5" ry="4" fill="${k}"/>`,
-  `<path d="M23 41h18q-1 9-9 9t-9-9z" fill="${k}"/><path d="M25 41.5h14v3H25z" fill="#fff"/>`,
-  `<path d="M24 42q8 7 16 0" stroke="${k}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 45.5h5v3a2.5 2.5 0 0 1-5 0z" fill="#ff6b81"/>`,
-  `<path d="M26 44h12" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`,
-  `<path d="M25 42q3.5 4 7 0q3.5 4 7 0" stroke="${k}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`][mo];
- const hat=['',
-  `<path d="M18 16L16 3l8 6 8-8 8 8 8-6-2 13z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/><circle cx="32" cy="10" r="2" fill="#f2545b"/>`,
-  `<path d="M12 22a20 16 0 0 1 40 0z" fill="#3d7bfd"/><path d="M40 21h20a3 3 0 0 1 0 4H40z" fill="#2a5ed8"/><circle cx="32" cy="7" r="2.5" fill="#2a5ed8"/>`,
-  `<path d="M11 24a21 19 0 0 1 42 0z" fill="#1fb877"/><path d="M10 20h44v6H10z" fill="#17935f" rx="3"/><circle cx="32" cy="4" r="5" fill="#fff"/>`,
-  `<path d="M9 36a23 25 0 0 1 46 0" stroke="${k}" stroke-width="4" fill="none"/><rect x="3" y="30" width="10" height="16" rx="5" fill="#f2545b"/><rect x="51" y="30" width="10" height="16" rx="5" fill="#f2545b"/>`,
-  `<path d="M40 14l-9-7v14zM40 14l9-7v14z" fill="#ff6b9d"/><circle cx="40" cy="14" r="3.5" fill="#e64a85"/>`,
-  `<path d="M22 18L32 -2 42 18z" fill="#7c3aed"/><path d="M26.5 9L37.5 9M24 14h16" stroke="#ffd23f" stroke-width="2.5"/><circle cx="32" cy="-1" r="3" fill="#ffd23f"/>`][ha];
- const back=bg?`<circle cx="32" cy="32" r="32" fill="${AVBG[bg]}"/>`:'';
- return `<svg class="av" viewBox="0 0 64 64" aria-hidden="true" overflow="visible">${back}${ears}<circle cx="32" cy="36" r="24" fill="${c}"/><circle cx="32" cy="40" r="14" fill="#fff" opacity=".25"/>${eyes}${mouth}${hat}</svg>`;
-}
+function avatar(v){return `<img class="av" alt="" draggable="false" src="${QZAV.uri(Array.isArray(v)?v:avDecode(v))}">`}
 
 /* avatar picker grid: the presets, the person's own character, and a button to build one */
 function avGrid(w,cur,pick){
@@ -110,14 +81,15 @@ function avGrid(w,cur,pick){
  const e=el('button','edit');e.type='button';e.innerHTML=ic('brush');e.setAttribute('aria-label',t('custom'));e.title=t('custom');e.onclick=()=>{SFX.click();openAvEd(cur,pick)};w.append(e);
 }
 let AVE=null;
-const AVTABS=[['pal',0],['ear',1],['eye',2],['mouth',3],['hat',4],['frame',5]];
+const AVTABS=[['drop',0],['hair',1],['pal',2],['eye',3],['mouth',4],['glasses',5],['frame',6]];
+const AVSW={0:QZAV.colors.skin,2:QZAV.colors.hairColor,6:QZAV.colors.bg};
 function openAvEd(cur,done){AVE={p:avDecode(cur),tab:0,done};paintAvEd();show('sAv')}
 function paintAvEd(){
  $('avPrev').innerHTML=avatar(AVE.p);
  const tb=$('avTabs');tb.innerHTML='';AVTABS.forEach(([icn],i)=>{const b=el('button','chip'+(AVE.tab===i?' on':''));b.innerHTML=ic(icn);b.setAttribute('aria-label',icn);b.onclick=()=>{AVE.tab=i;SFX.click();paintAvEd()};tb.append(b)});
  const op=$('avOpts');op.innerHTML='';const part=AVTABS[AVE.tab][1];
  for(let o=0;o<AVN[part];o++){const q=AVE.p.slice();q[part]=o;const b=el('button',AVE.p[part]===o?'on':'');b.type='button';
-  if(part===0){b.className+=' sw';b.style.background=AVC[o]}else if(part===5){b.className+=' sw';if(o)b.style.background=AVBG[o];else b.innerHTML=ic('x')}else b.innerHTML=avatar(q);
+  if(AVSW[part]){b.className+=' sw';b.style.background='#'+AVSW[part][o]}else b.innerHTML=avatar(q);
   b.setAttribute('aria-label',String(o+1));b.onclick=()=>{AVE.p=q;SFX.click();paintAvEd()};op.append(b)}
 }
 

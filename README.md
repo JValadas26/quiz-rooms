@@ -28,3 +28,8 @@ npm run deploy
 ```
 
 `claude-artifact/` holds the earlier single-file version that runs as a claude.ai artifact.
+
+## Credits
+
+- Avatars: [DiceBear](https://www.dicebear.com) (MIT) with the "Big Smile" style by [Ashley Seo](http://www.ashleyseo.com/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). After changing `client/avatar.js`, rebuild with `npm run build:avatar`.
+- Question photos: [Wikimedia Commons](https://commons.wikimedia.org), credited on each photo.

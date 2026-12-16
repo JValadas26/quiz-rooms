@@ -126,7 +126,7 @@ input.txt:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-
 .waitl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
 .waitl .wl svg{width:20px;height:20px;color:var(--mut)}
 .waitl .wp{display:inline-flex;align-items:center;gap:6px;background:var(--surf);border-radius:999px;padding:4px 12px 4px 4px;font-size:14px;animation:in .3s}
-.waitl .wp svg{width:26px;height:26px}
+.waitl .wp .av{width:26px;height:26px}
 .waitl .wp.off{opacity:.45}
 .ring b svg{width:22px;height:22px}
 .scene svg{width:100%;height:100%;position:absolute;inset:0}
@@ -230,10 +230,12 @@ input.txt:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-
 .avs button.edit svg{width:24px;height:24px}
 .ave{max-width:620px;margin-inline:auto;display:flex;flex-direction:column;align-items:center;gap:18px}
 .avprev{width:160px;height:160px;animation:in .3s}
-.avprev svg{width:100%;height:100%}
+.avprev .av{width:100%;height:100%}
 .avtabs{justify-content:center;flex-wrap:wrap}
 .avtabs .chip svg{width:22px;height:22px}
 .avopts{width:100%;margin:0;grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
 .avopts button.sw{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--surf2)}
 .avopts button.sw.on{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg,#fff)}
 .avopts button.sw svg{width:22px;height:22px;color:var(--mut)}
+.av{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:50%;user-select:none}
+.avcred{font-size:12px;margin:0;text-align:center}.avcred a{color:inherit}

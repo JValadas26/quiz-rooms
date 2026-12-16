@@ -1,5 +1,5 @@
-// Avatars: 0-15 are presets, 16 and up encode a custom character (12*6*6*6*7*8 combinations).
-const AV_MAX = 16 + 12 * 6 * 6 * 6 * 7 * 8 - 1;
+// Avatars: 0-15 are presets, 16 and up encode a custom Big Smile character (8*13*8*8*8*9*8 combinations).
+const AV_MAX = 16 + 8 * 13 * 8 * 8 * 8 * 9 * 8 - 1;
 /* One live game room. The server holds the answers and the clock, so clients cannot cheat. */
 const DEF = { max: 20, timer: 20, pts: 1, speed: true, shuf: true, lb: true, auto: false, hostPlay: true };
 const TIMERS = [0, 10, 20, 30, 60]; // 0 = no timer: the question stays until everyone answers or the host moves on

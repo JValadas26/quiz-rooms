@@ -6,13 +6,17 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "db:init": "wrangler d1 execute quiz-rooms --remote --file=schema.sql",
-    "db:init:local": "wrangler d1 execute quiz-rooms --local --file=schema.sql"
+    "db:init:local": "wrangler d1 execute quiz-rooms --local --file=schema.sql",
+    "build:avatar": "esbuild client/avatar.js --bundle --minify --format=iife --outfile=public/avatar.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@dicebear/collection": "^9.4.3",
+    "@dicebear/core": "^9.4.3",
+    "esbuild": "^0.28.2",
     "wrangler": "^4.174.0"
   }
 }
