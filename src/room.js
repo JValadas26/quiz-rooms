@@ -1,6 +1,6 @@
 /* One live game room. The server holds the answers and the clock, so clients cannot cheat. */
 const DEF = { max: 20, timer: 20, pts: 1, speed: true, shuf: true, lb: true, auto: false, hostPlay: true };
-const TIMERS = [10, 20, 30, 60];
+const TIMERS = [0, 10, 20, 30, 60]; // 0 = no timer: the question stays until everyone answers or the host moves on
 const ROOM_TTL = 6 * 3600e3;
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const clean = (s, n) => String(s ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
@@ -75,7 +75,7 @@ export class Room {
       const s = m.set || {};
       this.set = {
         max: Math.max(2, Math.min(50, s.max | 0 || this.set.max)),
-        timer: TIMERS.includes(s.timer | 0) ? s.timer | 0 : this.set.timer,
+        timer: TIMERS.includes(s.timer) ? s.timer : this.set.timer,
         pts: [0, 1, 2].includes(s.pts) ? s.pts : this.set.pts,
         speed: !!s.speed, shuf: !!s.shuf, lb: !!s.lb, auto: !!s.auto, hostPlay: !!s.hostPlay,
       };
@@ -159,14 +159,14 @@ export class Room {
     this.ph = "q"; this.d = {}; this.dist = [0, 0, 0, 0];
     this.aOrd = this.set.shuf ? shuffle([0, 1, 2, 3]) : [0, 1, 2, 3];
     this.shownAt = Date.now();
-    this.endsAt = this.shownAt + this.set.timer * 1000;
-    this.timer = setTimeout(() => this.reveal(), this.set.timer * 1000 + 300);
+    this.endsAt = this.set.timer ? this.shownAt + this.set.timer * 1000 : 0;
+    if (this.set.timer) this.timer = setTimeout(() => this.reveal(), this.set.timer * 1000 + 300);
     this.broadcast();
   }
 
   points(ms) {
     if (!this.set.pts) return 0;
-    const f = Math.min(1, ms / (this.set.timer * 1000));
+    const f = Math.min(1, ms / ((this.set.timer || 60) * 1000));
     return Math.round((this.set.speed ? 500 + 500 * (1 - f) : 1000) * this.set.pts);
   }
 
@@ -223,7 +223,8 @@ export class Room {
     if (this.ph === "q" || this.ph === "rev" || this.ph === "lb") {
       const q = this.q();
       v.q = { t: q.q, a: this.aOrd.map((i) => q.a[i]), img: q.img || null };
-      v.left = Math.max(0, this.endsAt - Date.now());
+      v.left = this.endsAt ? Math.max(0, this.endsAt - Date.now()) : null;
+      if (this.ph === "q") v.wait = this.playing().filter((p) => !p.ans[this.qi]).map((p) => p.pid);
       v.na = this.playing().filter((p) => p.ans[this.qi]).length;
       v.np = this.playing().length;
       if (this.ph !== "q") { v.c = this.aOrd.indexOf(q.c); v.f = q.f; v.d = this.d; v.dist = this.dist; }

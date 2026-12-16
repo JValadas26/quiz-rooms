@@ -103,7 +103,7 @@ const Bi = z.object({ en: z.string(), pt: z.string() });
 const QuizSchema = z.object({
   title: Bi,
   category: z.enum(CATS),
-  questions: z.array(z.object({ q: Bi, a: z.array(Bi), c: z.number().int(), f: Bi, s: z.string() })),
+  questions: z.array(z.object({ q: Bi, a: z.array(Bi), c: z.number().int(), f: Bi, s: z.array(z.string()) })),
 });
 const LEVEL = ["easy (general public, well-known facts)", "medium (needs some knowledge of the topic)", "hard (for enthusiasts, specific but well-documented facts)"];
 
@@ -114,7 +114,7 @@ function cleanQuiz(raw) {
     const a = (q.a || []).map((x) => s(x, 80));
     const c = q.c | 0;
     if (a.length !== 4 || c < 0 || c > 3 || !q.q?.en || a.some((x) => !x.en)) continue;
-    qs.push({ q: s(q.q), a, c, f: s(q.f, 300), s: String(q.s || "").slice(0, 80) });
+    qs.push({ q: s(q.q), a, c, f: s(q.f, 300), s: (Array.isArray(q.s) ? q.s : [q.s]).map((x) => String(x || "").trim().slice(0, 80)).filter(Boolean).slice(0, 3) });
   }
   return { title: s(raw.title, 100), cat: CATS.includes(raw.category) ? raw.category : "general", qs };
 }
@@ -134,7 +134,7 @@ Rules:
 - "c" is the index (0-3) of the correct answer in "a"; spread correct answers across positions.
 - Write every text in English (en) and European Portuguese (pt, pt-PT spelling).
 - "f" is one short true sentence explaining the answer, shown after the reveal.
-- "s" is a 2-5 word English search phrase for a real photo that sets the scene WITHOUT showing, naming or hinting at the correct answer (for "Which planet is largest?" use "night sky telescope", never "Jupiter").
+- "s" is a list of 3 short English search phrases (2-4 words each) for a real photograph that sets the scene WITHOUT showing, naming or hinting at the correct answer or any of the options. Go from specific to broad, and make the last one a very common subject that surely has photos (for "Which planet is largest?": "observatory telescope night", "night sky stars", "telescope"; never "Jupiter").
 - "category" is the one category that fits the topic best.
 Return exactly ${n} questions.`;
   const res = await client.messages.parse({
@@ -150,28 +150,18 @@ Return exactly ${n} questions.`;
 
 function mockQuiz(topic, n) {
   const qs = [];
-  for (let i = 0; i < n; i++) qs.push({ q: { en: `Sample question ${i + 1} about ${topic}?`, pt: `Pergunta de exemplo ${i + 1} sobre ${topic}?` }, a: [0, 1, 2, 3].map((k) => ({ en: `Option ${k + 1}`, pt: `Opção ${k + 1}` })), c: i % 4, f: { en: "Sample explanation.", pt: "Explicação de exemplo." }, s: "night sky" });
+  for (let i = 0; i < n; i++) qs.push({ q: { en: `Sample question ${i + 1} about ${topic}?`, pt: `Pergunta de exemplo ${i + 1} sobre ${topic}?` }, a: [0, 1, 2, 3].map((k) => ({ en: `Option ${k + 1}`, pt: `Opção ${k + 1}` })), c: i % 4, f: { en: "Sample explanation.", pt: "Explicação de exemplo." }, s: ["night sky", "telescope"] });
   return { title: { en: `About ${topic}`, pt: `Sobre ${topic}` }, cat: "science", qs };
 }
 
-/* Real photos from Wikimedia Commons, chosen by a search phrase that never names the answer. */
-async function findImage(term) {
-  if (!term) return null;
-  const u = new URL("https://commons.wikimedia.org/w/api.php");
-  Object.entries({ action: "query", format: "json", generator: "search", gsrsearch: `${term} filetype:bitmap`, gsrnamespace: "6", gsrlimit: "5", prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "960" }).forEach(([k, v]) => u.searchParams.set(k, v));
-  try {
-    const r = await fetch(u, { headers: { "user-agent": "QuizRooms/1.0 (quiz game)" }, cf: { cacheTtl: 86400 } });
-    if (!r.ok) return null;
-    const d = await r.json();
-    const pages = Object.values(d?.query?.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
-    for (const p of pages) {
-      const ii = p.imageinfo?.[0];
-      if (!ii?.thumburl || !/^https:\/\/upload\.wikimedia\.org\//.test(ii.thumburl)) continue;
-      const strip = (h) => String(h || "").replace(/<[^>]*>/g, "").trim().slice(0, 120);
-      return { url: ii.thumburl, page: ii.descriptionurl, by: strip(ii.extmetadata?.Artist?.value), lic: strip(ii.extmetadata?.LicenseShortName?.value) };
-    }
-  } catch {}
-  return null;
+/* Photos are searched on Wikimedia Commons by the host's browser (Commons rate-limits shared
+   server IPs), then saved here. Only Commons pages and upload.wikimedia.org files are accepted. */
+function cleanImg(x) {
+  const str = (v, n) => String(v || "").replace(/<[^>]*>/g, "").trim().slice(0, n);
+  const url = str(x?.url, 600), page = str(x?.page, 600);
+  if (!/^https:\/\/upload\.wikimedia\.org\/[^\s"'<>]+$/.test(url)) return null;
+  if (!/^https:\/\/commons\.wikimedia\.org\/[^\s"'<>]+$/.test(page)) return null;
+  return { url, page, by: str(x?.by, 120), lic: str(x?.lic, 60) };
 }
 
 /* ---------------- API ---------------- */
@@ -245,6 +235,20 @@ async function api(req, env, url) {
     return json({ quizzes: r.results.map((x) => ({ id: x.id, at: x.created_at, ...JSON.parse(x.data) })) });
   }
   const del = p.match(/^\/api\/quizzes\/([A-Za-z0-9-]{8,64})$/);
+  const imgs = p.match(/^\/api\/quizzes\/([A-Za-z0-9-]{8,64})\/images$/);
+  if (imgs && m === "PUT") {
+    if (!user) return err(401, "login_required");
+    const b = await readJson(req);
+    const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ? AND user_id = ?").bind(imgs[1], user.id).first();
+    if (!row) return err(404, "quiz_not_found");
+    const quiz = JSON.parse(row.data);
+    for (const it of Array.isArray(b.imgs) ? b.imgs.slice(0, 30) : []) {
+      const i = it?.i | 0, img = cleanImg(it);
+      if (img && quiz.qs[i] && !quiz.qs[i].img) quiz.qs[i].img = img;
+    }
+    await env.DB.prepare("UPDATE quizzes SET data = ? WHERE id = ? AND user_id = ?").bind(JSON.stringify(quiz), imgs[1], user.id).run();
+    return json({ quiz: { id: imgs[1], ...quiz } });
+  }
   if (del && m === "DELETE") {
     if (!user) return err(401, "login_required");
     await env.DB.prepare("DELETE FROM quizzes WHERE id = ? AND user_id = ?").bind(del[1], user.id).run();
@@ -262,8 +266,6 @@ async function api(req, env, url) {
     let quiz;
     try { quiz = await writeQuiz(env, topic, n, diff); } catch (e) { console.error("generation failed", e?.message); return err(502, "generation_failed"); }
     if (quiz.qs.length < 2) return err(502, "generation_failed");
-    const imgs = await Promise.all(quiz.qs.map((q) => findImage(q.s)));
-    quiz.qs.forEach((q, i) => { if (imgs[i]) q.img = imgs[i]; });
     quiz.topic = topic; quiz.diff = diff;
     const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO quizzes (id, user_id, category, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, user.id, quiz.cat, JSON.stringify(quiz), now()).run();
@@ -274,14 +276,16 @@ async function api(req, env, url) {
     if (!user) return err(401, "login_required");
     if (!(await limit(env, "room:" + user.id, 30, 3600e3))) return err(429, "rate_limited");
     const b = await readJson(req);
-    const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ? AND user_id = ?").bind(String(b.quizId || ""), user.id).first();
+    const qid = String(b.quizId || "");
+    const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ? AND user_id = ?").bind(qid, user.id).first();
     if (!row) return err(404, "quiz_not_found");
+    const quizData = JSON.parse(row.data);
     const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     for (let tries = 0; tries < 5; tries++) {
       const bytes = crypto.getRandomValues(new Uint8Array(5));
       const code = [...bytes].map((x) => ALPH[x % ALPH.length]).join("");
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-      const r = await stub.fetch("https://room/init", { method: "POST", body: JSON.stringify({ code, quiz: JSON.parse(row.data), host: { id: user.id, name: user.username, avatar: user.avatar } }) });
+      const r = await stub.fetch("https://room/init", { method: "POST", body: JSON.stringify({ code, quiz: quizData, host: { id: user.id, name: user.username, avatar: user.avatar } }) });
       if (r.status === 200) return json({ code });
     }
     return err(503, "try_again");
