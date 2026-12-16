@@ -259,7 +259,7 @@ Rules:
 - Write every text in English ("en") and European Portuguese ("pt", Portugal spelling).
 - "c" is the position (0-3) of the correct answer in "a".
 - "f" is one short true sentence explaining the answer.
-- "s" is 3 short English search phrases (1-3 words each) for a real photo on Wikimedia Commons that clearly matches what THIS question is about, WITHOUT showing or naming the correct answer or any option. Use concrete, photographable things straight from the question's subject: for a question about a ninja technique use "ninja", "shuriken", "martial arts"; for "Which planet is largest?" use "telescope", "night sky". For fiction (anime, films, games) use the real-world things the question is about, never side details of the story such as a character's favourite food. Most specific first; the last one a very common subject that surely has photos.
+- "s" is 3 titles of English Wikipedia articles whose main photo clearly matches what THIS question is about, WITHOUT showing or naming the correct answer or any option. Use concrete things straight from the question's subject: for a question about a ninja technique use "Ninja", "Shuriken", "Kunai"; for "Which planet is largest?" use "Telescope", "Night sky"; for a question about a university's history use that university's article and its city. For fiction (anime, films, games) use the real-world things the question is about, never side details of the story such as a character's favourite food. Most specific first; the last one a very common subject.
 - "category" is one of: ${Object.keys(CATS).join(', ')}.
 - Plain text only inside the texts: no links, no HTML, no markdown.
 
@@ -302,7 +302,7 @@ function editQuiz(z){
 /* Next Wikimedia Commons photo for a question, from its photo search terms. */
 async function nextPhoto(q){
  const terms=(q.s&&q.s.length?q.s:[CAT_PHOTO[ED.cat]||CAT_PHOTO.general]);q.busy=true;paintEd();
- const all=(await Promise.all(terms.map(searchPhotos))).flat();const taken=new Set(ED.qs.filter(x=>x!==q&&x.img).map(x=>x.img.url));
+ const all=await photoCandidates(terms.slice(0,3));const taken=new Set(ED.qs.filter(x=>x!==q&&x.img).map(x=>x.img.url));
  const pool=all.filter(x=>!taken.has(x.url));const at=q.img?pool.findIndex(x=>x.url===q.img.url):-1;
  q.busy=false;if(pool.length){q.img=pool[(at+1)%pool.length];SFX.click()}else{toast(t('noPhoto'));SFX.bad()}paintEd();
 }
@@ -404,12 +404,31 @@ function searchPhotos(term){
   .map(x=>({url:x.thumburl,page:x.descriptionurl,by:strip(x.extmetadata&&x.extmetadata.Artist&&x.extmetadata.Artist.value),lic:strip(x.extmetadata&&x.extmetadata.LicenseShortName&&x.extmetadata.LicenseShortName.value)}))).catch(()=>[]);
  photoCache.set(k,pr);return pr;
 }
+/* The main free photo of a Wikipedia article: hand-picked by editors, so it matches the subject far better than a keyword search. */
+const wikiCache=new Map();
+function wikiImage(term,lng){
+ const k=lng+':'+String(term).toLowerCase();if(wikiCache.has(k))return wikiCache.get(k);
+ const base={action:'query',format:'json',origin:'*',prop:'pageimages',piprop:'thumbnail|name',pithumbsize:'1280',pilicense:'free'};
+ const get=ps=>fetch(`https://${lng}.wikipedia.org/w/api.php?`+new URLSearchParams({...base,...ps}),{credentials:'omit'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+ const pickPage=d=>Object.values(d&&d.query&&d.query.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0)).find(p=>p.thumbnail&&p.pageimage&&String(p.thumbnail.source).startsWith('https://upload.wikimedia.org/'));
+ const pr=(async()=>{let p=pickPage(await get({titles:term,redirects:'1'}));if(!p)p=pickPage(await get({generator:'search',gsrsearch:term,gsrlimit:'2'}));if(!p)return null;
+  const url=p.thumbnail.source.split('?')[0],file='File:'+encodeURIComponent(p.pageimage);
+  return{url,page:url.includes('/wikipedia/commons/')?'https://commons.wikimedia.org/wiki/'+file:`https://${lng}.wikipedia.org/wiki/`+file,by:'',lic:''}})();
+ wikiCache.set(k,pr);return pr;
+}
+/* Photo candidates for search terms: Wikipedia article photos first (English, then Portuguese), then Commons search results. */
+async function photoCandidates(terms){
+ const wiki=(await Promise.all(terms.flatMap(t=>[wikiImage(t,'en'),wikiImage(t,'pt')]))).filter(Boolean);
+ const com=(await Promise.all(terms.map(searchPhotos))).flat();
+ const seen=new Set();return[...wiki,...com].filter(x=>!seen.has(x.url)&&seen.add(x.url));
+}
 async function fillPhotos(q){
  if(!q||!Array.isArray(q.qs)||q.manual||q.qs.every(x=>x.img))return q;
  const used=new Set(q.qs.map(x=>x.img&&x.img.url).filter(Boolean)),out=[];
- const lists=await Promise.all(q.qs.map(x=>x.img?null:Promise.all((Array.isArray(x.s)?x.s:[x.s]).filter(Boolean).slice(0,3).map(searchPhotos))));
+ const lists=await Promise.all(q.qs.map(x=>x.img?null:photoCandidates((Array.isArray(x.s)?x.s:[x.s]).filter(Boolean).slice(0,3))));
  for(let i=0;i<q.qs.length;i++){if(!lists[i])continue;
-  let p=lists[i].flat().find(x=>!used.has(x.url));
+  let p=lists[i].find(x=>!used.has(x.url));
+  if(!p&&q.topic){const w=await wikiImage(q.topic,'en')||await wikiImage(q.topic,'pt');if(w&&!used.has(w.url))p=w}
   if(!p){const fb=await searchPhotos(CAT_PHOTO[q.cat]||CAT_PHOTO.general);p=fb.find(x=>!used.has(x.url))||fb[0]}
   if(p){used.add(p.url);out.push({i,...p})}}
  if(!out.length)return q;

@@ -135,7 +135,7 @@ Rules:
 - "c" is the index (0-3) of the correct answer in "a"; spread correct answers across positions.
 - Write every text in English (en) and European Portuguese (pt, pt-PT spelling).
 - "f" is one short true sentence explaining the answer, shown after the reveal.
-- "s" is 3 short English search phrases (1-3 words each) for a real photo on Wikimedia Commons that clearly matches what THIS question is about, WITHOUT showing or naming the correct answer or any option. Use concrete, photographable things straight from the question's subject: for a question about a ninja technique use "ninja", "shuriken", "martial arts"; for "Which planet is largest?" use "telescope", "night sky". For fiction (anime, films, games) use the real-world things the question is about, never side details of the story such as a character's favourite food. Most specific first; the last one a very common subject that surely has photos.
+- "s" is 3 titles of English Wikipedia articles whose main photo clearly matches what THIS question is about, WITHOUT showing or naming the correct answer or any option. Use concrete things straight from the question's subject: for a question about a ninja technique use "Ninja", "Shuriken", "Kunai"; for "Which planet is largest?" use "Telescope", "Night sky"; for a question about a university's history use that university's article and its city. For fiction (anime, films, games) use the real-world things the question is about, never side details of the story such as a character's favourite food. Most specific first; the last one a very common subject.
 - "category" is the one category that fits the topic best.
 Return exactly ${n} questions.`;
 }
@@ -176,7 +176,7 @@ function cleanImg(x) {
   const str = (v, n) => String(v || "").replace(/<[^>]*>/g, "").trim().slice(0, n);
   const url = str(x?.url, 600), page = str(x?.page, 600);
   if (!/^https:\/\/upload\.wikimedia\.org\/[^\s"'<>]+$/.test(url)) return null;
-  if (!/^https:\/\/commons\.wikimedia\.org\/[^\s"'<>]+$/.test(page)) return null;
+  if (!/^https:\/\/(commons\.wikimedia|en\.wikipedia|pt\.wikipedia)\.org\/[^\s"'<>]+$/.test(page)) return null;
   return { url, page, by: str(x?.by, 120), lic: str(x?.lic, 60) };
 }
 
