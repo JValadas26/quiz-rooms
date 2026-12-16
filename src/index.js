@@ -28,7 +28,10 @@ function safeEqual(a, b) {
   return r === 0;
 }
 
-const SESSION_DAYS = 30;
+// Browsers cap cookie lifetime at about 400 days, so sessions are renewed while in use:
+// a person stays signed in until they log out.
+const SESSION_DAYS = 400;
+const RENEW_BELOW_DAYS = 370;
 const cookieOf = (req, name) => {
   const c = req.headers.get("cookie") || "";
   for (const part of c.split(/;\s*/)) {
@@ -43,11 +46,17 @@ const sessionCookie = (token, maxAge) =>
 async function currentUser(req, env) {
   const tok = cookieOf(req, "sid");
   if (!tok || tok.length > 100) return null;
+  const th = await sha256(tok);
   const row = await env.DB.prepare(
     "SELECT u.id, u.username, u.avatar, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?"
-  ).bind(await sha256(tok)).first();
+  ).bind(th).first();
   if (!row || row.expires_at < now()) return null;
-  return { id: row.id, username: row.username, avatar: row.avatar };
+  const user = { id: row.id, username: row.username, avatar: row.avatar };
+  if (row.expires_at - now() < RENEW_BELOW_DAYS * 864e5) {
+    await env.DB.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?").bind(now() + SESSION_DAYS * 864e5, th).run();
+    user.renew = sessionCookie(tok, SESSION_DAYS * 86400);
+  }
+  return user;
 }
 
 async function newSession(env, userId) {
@@ -213,15 +222,16 @@ async function api(req, env, url) {
 
   if (p === "/api/me" && m === "GET") {
     if (!user) return json({ user: null });
+    const { renew, ...pub } = user;
     const st = await env.DB.prepare("SELECT games, wins, answered, correct, points, best FROM stats WHERE user_id = ?").bind(user.id).first();
-    return json({ user, stats: st || {} });
+    return json({ user: pub, stats: st || {} }, 200, renew ? { "set-cookie": renew } : {});
   }
   if (p === "/api/me" && m === "PATCH") {
     if (!user) return err(401, "login_required");
     const b = await readJson(req);
     const av = Math.max(0, Math.min(15, b.avatar | 0));
     await env.DB.prepare("UPDATE users SET avatar = ? WHERE id = ?").bind(av, user.id).run();
-    return json({ user: { ...user, avatar: av } });
+    return json({ user: { id: user.id, username: user.username, avatar: av } });
   }
 
   if (p === "/api/leaderboard" && m === "GET") {
