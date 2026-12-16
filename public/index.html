@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quizzo — live quiz rooms</title>
+<meta name="description" content="Make a quiz on any topic with AI and play it live with friends using a room code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <button class="logo" id="home" aria-label="Home"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="2" y="2" width="16" height="16" rx="4" fill="#f2545b"/><circle cx="31" cy="10" r="8" fill="#3d7bfd"/><path d="M10 22l8 8-8 8-8-8z" fill="#f2a93b"/><rect x="22" y="22" width="16" height="16" rx="4" fill="#1fb877"/></svg><span>Quizzo</span></button>
+  <button class="ib pf" id="bMe" aria-label="Profile"></button>
+  <button class="ib" id="bHist" aria-label="History"></button>
+  <button class="ib" id="bSnd" aria-label="Sound"></button>
+  <button class="ib lang" id="bLang" aria-label="Language">EN</button>
+</header>
+<main>
+<section id="sHome" class="show">
+  <div class="hero">
+    <div>
+      <h1 data-t="hero"></h1>
+      <div class="acts">
+        <button class="big" id="goCreate"></button>
+        <div class="or" data-t="or"></div>
+        <div class="join">
+          <input class="txt" id="jCode" maxlength="5" autocomplete="off" placeholder="·····" aria-label="Room code">
+          <button class="big alt" id="goJoin"></button>
+        </div>
+        <p class="note" id="roomNote"></p>
+      </div>
+    </div>
+    <svg class="art" viewBox="0 0 400 360" aria-hidden="true">
+      <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 0" dur="3s" repeatCount="indefinite"/>
+      <rect x="40" y="40" width="140" height="140" rx="28" fill="#f2545b"/><path d="M110 75l38 66H72z" fill="#fff"/></g>
+      <g><animateTransform attributeName="transform" type="translate" values="0 0;0 10;0 0" dur="3.4s" repeatCount="indefinite"/>
+      <rect x="220" y="20" width="140" height="140" rx="28" fill="#3d7bfd"/><path d="M290 50l40 40-40 40-40-40z" fill="#fff"/></g>
+      <g><animateTransform attributeName="transform" type="translate" values="0 0;0 8;0 0" dur="2.8s" repeatCount="indefinite"/>
+      <rect x="60" y="200" width="140" height="140" rx="28" fill="#f2a93b"/><circle cx="130" cy="270" r="38" fill="#fff"/></g>
+      <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="3.2s" repeatCount="indefinite"/>
+      <rect x="240" y="180" width="140" height="140" rx="28" fill="#1fb877"/><rect x="278" y="218" width="64" height="64" rx="8" fill="#fff"/></g>
+      <g transform="translate(200 175)"><circle r="44" fill="#ff6a3d"/><text y="19" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="54" fill="#fff">?</text>
+      <animateTransform attributeName="transform" type="rotate" values="-8;8;-8" dur="2s" repeatCount="indefinite" additive="sum"/></g>
+    </svg>
+  </div>
+</section>
+
+<section id="sCreate">
+  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="newQuiz"></h2></div>
+  <div class="grid2">
+    <div class="card" style="grid-column:1/-1">
+      <div class="lbl"><span data-ic="topic"></span><span data-t="lTopic"></span></div>
+      <input class="txt" id="cTopic" maxlength="120" autocomplete="off">
+      <div class="sugs" id="sugs"></div>
+    </div>
+    <div class="card">
+      <div class="lbl"><span data-ic="hash"></span><span data-t="lCount"></span></div>
+      <div class="step"><button class="ib" id="nMinus" aria-label="−"></button><b id="nVal">10</b><button class="ib" id="nPlus" aria-label="+"></button></div>
+    </div>
+    <div class="card">
+      <div class="lbl"><span data-ic="gauge"></span><span data-t="lDiff"></span></div>
+      <div class="chips diff" id="cDiff"></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:26px"><button class="big" id="doGen"></button></div>
+  <p class="note err" id="genErr"></p>
+</section>
+
+<section id="sLoad"><div class="load"><div class="orbit"><i></i><i></i><i></i><i></i></div><p class="disp" id="loadTxt"></p><p class="note" id="loadSub"></p></div></section>
+
+<section id="sLobby">
+  <div class="lob">
+    <div class="card">
+      <div class="code"><span class="disp" id="lCode"></span><button class="ib" id="lCopy" aria-label="Copy"></button></div>
+      <div class="qt"><div class="cat" id="lCat"></div><div><h2 id="lTitle"></h2><p class="note" id="lMeta" style="margin:4px 0 0"></p></div></div>
+      <div class="row" style="justify-content:space-between;margin-top:18px"><div class="count" id="lCount"></div></div>
+      <div class="players" id="lPlayers"></div>
+      <p class="note" id="lNote"></p>
+    </div>
+    <div class="card">
+      <div class="sets" id="lSets"></div>
+      <div class="row" style="margin-top:26px"><button class="big" id="lStart" style="flex:1"></button></div>
+    </div>
+  </div>
+</section>
+
+<section id="sName">
+  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 id="nCode"></h2></div>
+  <div class="card" style="max-width:640px">
+    <input class="txt" id="pName" maxlength="16" autocomplete="off" aria-label="Name">
+    <div class="avs" id="pAvs"></div>
+    <button class="big" id="pGo" style="width:100%"></button>
+    <div class="acct"><span data-t="guestNote"></span><button class="big alt sm" data-goauth></button></div>
+  </div>
+</section>
+
+<section id="sAuth">
+  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 id="aTitle"></h2></div>
+  <form class="card" id="aForm" style="max-width:520px" novalidate>
+    <div class="tabs" role="tablist"><button type="button" id="tLogin" role="tab"></button><button type="button" id="tReg" role="tab"></button></div>
+    <label class="fl"><span data-t="user"></span><input class="txt" id="aUser" name="username" autocomplete="username" maxlength="20" required></label>
+    <label class="fl"><span data-t="pass"></span><input class="txt" id="aPass" name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+    <div id="aAvWrap"><div class="avs" id="aAvs"></div></div>
+    <p class="note" id="aHint"></p>
+    <p class="note err" id="aErr" role="alert"></p>
+    <button class="big" id="aGo" type="submit" style="width:100%"></button>
+  </form>
+</section>
+
+<section id="sMe">
+  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 id="mName"></h2><button class="ib" id="mOut" style="margin-inline-start:auto" aria-label="Log out"></button></div>
+  <div class="lob">
+    <div class="card">
+      <div class="row"><div id="mAv"></div></div>
+      <div class="tiles" id="mStats"></div>
+      <div class="avs" id="mAvs"></div>
+    </div>
+    <div class="card">
+      <div class="lbl"><span data-ic="trophy"></span><span data-t="top"></span></div>
+      <div class="lb" id="mTop" style="margin:0"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sWait"><div class="wait"><div id="wAv"></div><h2 id="wName" style="font-size:34px"></h2><div class="count" id="wCount"></div><p class="note" id="wNote"></p></div></section>
+
+<section id="sQ">
+  <div class="qtop"><span class="qn" id="qNum"></span><div class="bar"><i id="qBar"></i></div><div class="ring" id="qRing"></div></div>
+  <div class="qbox"><div class="qtext" id="qText"></div><div class="scene" id="qScene"></div></div>
+  <div class="ans" id="qAns"></div>
+  <div class="hostbar" id="qHost"></div>
+</section>
+
+<section id="sRes"><div class="res" id="rBox"></div><div class="hostbar" id="rHost" style="justify-content:center"></div></section>
+
+<section id="sLB"><div class="title2" style="justify-content:center"><svg class="ic" style="width:40px;height:40px;color:var(--acc)" viewBox="0 0 24 24" id="lbIc"></svg><h2 data-t="board"></h2></div><div class="lb" id="lbList"></div><div class="hostbar" id="lbHost" style="justify-content:center"></div></section>
+
+<section id="sEnd"><div class="title2" style="justify-content:center"><h2 id="eTitle"></h2></div><div class="podium" id="ePod"></div><div class="lb" id="eList"></div><div class="hostbar" id="eHost" style="justify-content:center"></div></section>
+
+<section id="sHist">
+  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="history"></h2></div>
+  <div class="hcats" id="hCats"></div>
+  <div class="hlist" id="hList"></div>
+</section>
+</main>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast" role="status"></div>
+
+<canvas id="fx"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { z } from "zod";
+export { Room } from "./room.js";
+
+/* ---------------- helpers ---------------- */
+const enc = new TextEncoder();
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const rand = (n = 32) => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const sha256 = async (s) => b64u(await crypto.subtle.digest("SHA-256", enc.encode(s)));
+const now = () => Date.now();
+
+const json = (data, status = 200, headers = {}) =>
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
+const err = (status, code) => json({ error: code }, status);
+
+const PBKDF2_ITERS = 100000; // Workers' maximum for PBKDF2
+async function hashPassword(password, saltB64, iters = PBKDF2_ITERS) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const salt = Uint8Array.from(atob(saltB64.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iters }, key, 256);
+  return b64u(bits);
+}
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+
+const SESSION_DAYS = 30;
+const cookieOf = (req, name) => {
+  const c = req.headers.get("cookie") || "";
+  for (const part of c.split(/;\s*/)) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i) === name) return part.slice(i + 1);
+  }
+  return null;
+};
+const sessionCookie = (token, maxAge) =>
+  `sid=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+
+async function currentUser(req, env) {
+  const tok = cookieOf(req, "sid");
+  if (!tok || tok.length > 100) return null;
+  const row = await env.DB.prepare(
+    "SELECT u.id, u.username, u.avatar, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?"
+  ).bind(await sha256(tok)).first();
+  if (!row || row.expires_at < now()) return null;
+  return { id: row.id, username: row.username, avatar: row.avatar };
+}
+
+async function newSession(env, userId) {
+  const token = rand(32);
+  await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
+    .bind(await sha256(token), userId, now() + SESSION_DAYS * 864e5).run();
+  return sessionCookie(token, SESSION_DAYS * 86400);
+}
+
+/** Fixed-window rate limit kept in D1. Returns true when the call is allowed. */
+async function limit(env, key, max, windowMs) {
+  const t = now();
+  const row = await env.DB.prepare("SELECT count, window_start FROM attempts WHERE key = ?").bind(key).first();
+  if (!row || t - row.window_start > windowMs) {
+    await env.DB.prepare("INSERT OR REPLACE INTO attempts (key, count, window_start) VALUES (?, 1, ?)").bind(key, t).run();
+    return true;
+  }
+  if (row.count >= max) return false;
+  await env.DB.prepare("UPDATE attempts SET count = count + 1 WHERE key = ?").bind(key).run();
+  return true;
+}
+
+async function readJson(req, maxBytes = 20000) {
+  const ct = req.headers.get("content-type") || "";
+  if (!ct.startsWith("application/json")) throw new Error("bad_content_type");
+  const text = await req.text();
+  if (text.length > maxBytes) throw new Error("too_large");
+  return JSON.parse(text);
+}
+
+/* Reject cross-site state-changing requests (defence in depth on top of SameSite). */
+function sameOrigin(req) {
+  const o = req.headers.get("origin");
+  if (!o) return true;
+  try { return new URL(o).host === new URL(req.url).host; } catch { return false; }
+}
+
+const USER_RE = /^[A-Za-z0-9_]{3,20}$/;
+const ip = (req) => req.headers.get("cf-connecting-ip") || "local";
+
+/* ---------------- quiz generation ---------------- */
+const CATS = ["science", "history", "geography", "sports", "music", "arts", "screen", "tech", "nature", "food", "language", "general"];
+const Bi = z.object({ en: z.string(), pt: z.string() });
+const QuizSchema = z.object({
+  title: Bi,
+  category: z.enum(CATS),
+  questions: z.array(z.object({ q: Bi, a: z.array(Bi), c: z.number().int(), f: Bi, s: z.string() })),
+});
+const LEVEL = ["easy (general public, well-known facts)", "medium (needs some knowledge of the topic)", "hard (for enthusiasts, specific but well-documented facts)"];
+
+function cleanQuiz(raw) {
+  const s = (o, n = 220) => ({ en: String(o?.en || "").trim().slice(0, n), pt: String(o?.pt || o?.en || "").trim().slice(0, n) });
+  const qs = [];
+  for (const q of raw.questions || []) {
+    const a = (q.a || []).map((x) => s(x, 80));
+    const c = q.c | 0;
+    if (a.length !== 4 || c < 0 || c > 3 || !q.q?.en || a.some((x) => !x.en)) continue;
+    qs.push({ q: s(q.q), a, c, f: s(q.f, 300), s: String(q.s || "").slice(0, 80) });
+  }
+  return { title: s(raw.title, 100), cat: CATS.includes(raw.category) ? raw.category : "general", qs };
+}
+
+async function writeQuiz(env, topic, n, diff) {
+  if (env.MOCK_AI === "1") return mockQuiz(topic, n);
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const prompt = `You write questions for a live multiplayer quiz game.
+Topic: ${JSON.stringify(topic)}
+Difficulty: ${LEVEL[diff]}
+Number of questions: ${n}
+
+Rules:
+- Every question must be factually correct and verifiable in reliable sources. If you are not sure of a fact, leave it out. Avoid facts that change often (records, current office holders) unless you state the year.
+- Exactly one correct answer and three plausible but clearly wrong options. No "all/none of the above", no trick wording, no opinions.
+- Questions under 120 characters, answers under 40 characters. Vary the question styles.
+- "c" is the index (0-3) of the correct answer in "a"; spread correct answers across positions.
+- Write every text in English (en) and European Portuguese (pt, pt-PT spelling).
+- "f" is one short true sentence explaining the answer, shown after the reveal.
+- "s" is a 2-5 word English search phrase for a real photo that sets the scene WITHOUT showing, naming or hinting at the correct answer (for "Which planet is largest?" use "night sky telescope", never "Jupiter").
+- "category" is the one category that fits the topic best.
+Return exactly ${n} questions.`;
+  const res = await client.messages.parse({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    output_config: { effort: "medium", format: zodOutputFormat(QuizSchema) },
+    messages: [{ role: "user", content: prompt }],
+  });
+  if (res.stop_reason === "refusal") throw new Error("refused");
+  if (!res.parsed_output) throw new Error("no_output");
+  return cleanQuiz(res.parsed_output);
+}
+
+function mockQuiz(topic, n) {
+  const qs = [];
+  for (let i = 0; i < n; i++) qs.push({ q: { en: `Sample question ${i + 1} about ${topic}?`, pt: `Pergunta de exemplo ${i + 1} sobre ${topic}?` }, a: [0, 1, 2, 3].map((k) => ({ en: `Option ${k + 1}`, pt: `Opção ${k + 1}` })), c: i % 4, f: { en: "Sample explanation.", pt: "Explicação de exemplo." }, s: "night sky" });
+  return { title: { en: `About ${topic}`, pt: `Sobre ${topic}` }, cat: "science", qs };
+}
+
+/* Real photos from Wikimedia Commons, chosen by a search phrase that never names the answer. */
+async function findImage(term) {
+  if (!term) return null;
+  const u = new URL("https://commons.wikimedia.org/w/api.php");
+  Object.entries({ action: "query", format: "json", generator: "search", gsrsearch: `${term} filetype:bitmap`, gsrnamespace: "6", gsrlimit: "5", prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "960" }).forEach(([k, v]) => u.searchParams.set(k, v));
+  try {
+    const r = await fetch(u, { headers: { "user-agent": "QuizRooms/1.0 (quiz game)" }, cf: { cacheTtl: 86400 } });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const pages = Object.values(d?.query?.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+    for (const p of pages) {
+      const ii = p.imageinfo?.[0];
+      if (!ii?.thumburl || !/^https:\/\/upload\.wikimedia\.org\//.test(ii.thumburl)) continue;
+      const strip = (h) => String(h || "").replace(/<[^>]*>/g, "").trim().slice(0, 120);
+      return { url: ii.thumburl, page: ii.descriptionurl, by: strip(ii.extmetadata?.Artist?.value), lic: strip(ii.extmetadata?.LicenseShortName?.value) };
+    }
+  } catch {}
+  return null;
+}
+
+/* ---------------- API ---------------- */
+async function api(req, env, url) {
+  const p = url.pathname;
+  const m = req.method;
+  if (m !== "GET" && m !== "HEAD" && !sameOrigin(req)) return err(403, "bad_origin");
+
+  if (p === "/api/register" && m === "POST") {
+    if (!(await limit(env, "reg:" + ip(req), 10, 3600e3))) return err(429, "rate_limited");
+    const b = await readJson(req);
+    const username = String(b.username || "").trim();
+    const password = String(b.password || "");
+    if (!USER_RE.test(username)) return err(400, "bad_username");
+    if (password.length < 8 || password.length > 128) return err(400, "bad_password");
+    const exists = await env.DB.prepare("SELECT 1 FROM users WHERE username = ?").bind(username).first();
+    if (exists) return err(409, "username_taken");
+    const id = crypto.randomUUID();
+    const salt = rand(16);
+    const hash = await hashPassword(password, salt);
+    const av = Math.max(0, Math.min(15, b.avatar | 0));
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO users (id, username, pass_hash, salt, iters, avatar, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(id, username, hash, salt, PBKDF2_ITERS, av, now()),
+      env.DB.prepare("INSERT INTO stats (user_id) VALUES (?)").bind(id),
+    ]);
+    return json({ user: { id, username, avatar: av } }, 201, { "set-cookie": await newSession(env, id) });
+  }
+
+  if (p === "/api/login" && m === "POST") {
+    const b = await readJson(req);
+    const username = String(b.username || "").trim();
+    const password = String(b.password || "");
+    if (!(await limit(env, "login:" + ip(req), 20, 900e3)) || !(await limit(env, "loginu:" + username.toLowerCase(), 10, 900e3))) return err(429, "rate_limited");
+    const u = await env.DB.prepare("SELECT id, username, avatar, pass_hash, salt, iters FROM users WHERE username = ?").bind(username).first();
+    // Hash even when the user does not exist, so timing does not reveal which usernames exist.
+    const h = await hashPassword(password, u?.salt || "AAAAAAAAAAAAAAAAAAAAAA", u?.iters || PBKDF2_ITERS);
+    if (!u || !safeEqual(h, u.pass_hash)) return err(401, "bad_credentials");
+    return json({ user: { id: u.id, username: u.username, avatar: u.avatar } }, 200, { "set-cookie": await newSession(env, u.id) });
+  }
+
+  if (p === "/api/logout" && m === "POST") {
+    const tok = cookieOf(req, "sid");
+    if (tok) await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(tok)).run();
+    return json({ ok: true }, 200, { "set-cookie": sessionCookie("", 0) });
+  }
+
+  const user = await currentUser(req, env);
+
+  if (p === "/api/me" && m === "GET") {
+    if (!user) return json({ user: null });
+    const st = await env.DB.prepare("SELECT games, wins, answered, correct, points, best FROM stats WHERE user_id = ?").bind(user.id).first();
+    return json({ user, stats: st || {} });
+  }
+  if (p === "/api/me" && m === "PATCH") {
+    if (!user) return err(401, "login_required");
+    const b = await readJson(req);
+    const av = Math.max(0, Math.min(15, b.avatar | 0));
+    await env.DB.prepare("UPDATE users SET avatar = ? WHERE id = ?").bind(av, user.id).run();
+    return json({ user: { ...user, avatar: av } });
+  }
+
+  if (p === "/api/leaderboard" && m === "GET") {
+    const r = await env.DB.prepare("SELECT u.username, u.avatar, s.points, s.wins, s.games FROM stats s JOIN users u ON u.id = s.user_id WHERE s.games > 0 ORDER BY s.points DESC LIMIT 20").all();
+    return json({ rows: r.results });
+  }
+
+  if (p === "/api/quizzes" && m === "GET") {
+    if (!user) return err(401, "login_required");
+    const r = await env.DB.prepare("SELECT id, category, data, created_at FROM quizzes WHERE user_id = ? ORDER BY created_at DESC LIMIT 100").bind(user.id).all();
+    return json({ quizzes: r.results.map((x) => ({ id: x.id, at: x.created_at, ...JSON.parse(x.data) })) });
+  }
+  const del = p.match(/^\/api\/quizzes\/([A-Za-z0-9-]{8,64})$/);
+  if (del && m === "DELETE") {
+    if (!user) return err(401, "login_required");
+    await env.DB.prepare("DELETE FROM quizzes WHERE id = ? AND user_id = ?").bind(del[1], user.id).run();
+    return json({ ok: true });
+  }
+
+  if (p === "/api/quizzes" && m === "POST") {
+    if (!user) return err(401, "login_required");
+    if (!(await limit(env, "gen:" + user.id, 20, 86400e3))) return err(429, "rate_limited");
+    const b = await readJson(req);
+    const topic = String(b.topic || "").trim().slice(0, 120);
+    const n = Math.max(3, Math.min(30, b.n | 0 || 10));
+    const diff = Math.max(0, Math.min(2, b.diff | 0));
+    if (!topic) return err(400, "bad_topic");
+    let quiz;
+    try { quiz = await writeQuiz(env, topic, n, diff); } catch (e) { console.error("generation failed", e?.message); return err(502, "generation_failed"); }
+    if (quiz.qs.length < 2) return err(502, "generation_failed");
+    const imgs = await Promise.all(quiz.qs.map((q) => findImage(q.s)));
+    quiz.qs.forEach((q, i) => { if (imgs[i]) q.img = imgs[i]; });
+    quiz.topic = topic; quiz.diff = diff;
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO quizzes (id, user_id, category, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, user.id, quiz.cat, JSON.stringify(quiz), now()).run();
+    return json({ quiz: { id, at: now(), ...quiz } }, 201);
+  }
+
+  if (p === "/api/rooms" && m === "POST") {
+    if (!user) return err(401, "login_required");
+    if (!(await limit(env, "room:" + user.id, 30, 3600e3))) return err(429, "rate_limited");
+    const b = await readJson(req);
+    const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ? AND user_id = ?").bind(String(b.quizId || ""), user.id).first();
+    if (!row) return err(404, "quiz_not_found");
+    const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    for (let tries = 0; tries < 5; tries++) {
+      const bytes = crypto.getRandomValues(new Uint8Array(5));
+      const code = [...bytes].map((x) => ALPH[x % ALPH.length]).join("");
+      const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
+      const r = await stub.fetch("https://room/init", { method: "POST", body: JSON.stringify({ code, quiz: JSON.parse(row.data), host: { id: user.id, name: user.username, avatar: user.avatar } }) });
+      if (r.status === 200) return json({ code });
+    }
+    return err(503, "try_again");
+  }
+
+  const ws = p.match(/^\/api\/rooms\/([A-Z0-9]{5})\/ws$/);
+  if (ws && m === "GET") {
+    if (req.headers.get("upgrade") !== "websocket") return err(426, "websocket_required");
+    if (!sameOrigin(req)) return err(403, "bad_origin");
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(ws[1]));
+    const h = new Headers();
+    h.set("upgrade", "websocket");
+    if (user) { h.set("x-user-id", user.id); h.set("x-user-name", user.username); }
+    return stub.fetch("https://room/ws", { headers: h });
+  }
+
+  return err(404, "not_found");
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname.startsWith("/api/")) {
+      try { return await api(req, env, url); }
+      catch (e) {
+        if (e instanceof SyntaxError || e?.message === "bad_content_type" || e?.message === "too_large") return err(400, "bad_request");
+        console.error(e);
+        return err(500, "server_error");
+      }
+    }
+    return env.ASSETS.fetch(req);
+  },
+};
