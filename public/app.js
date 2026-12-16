@@ -27,6 +27,7 @@ const P={
  gauge:'<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  inf:'<path d="M7 8.5a3.5 3.5 0 1 0 0 7c2.5 0 7.5-7 10-7a3.5 3.5 0 1 1 0 7c-2.5 0-7.5-7-10-7z"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',hourglass:'<path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9"/>',
  img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',login:'<path d="M10 3H5v18h5M14 17l5-5-5-5M19 12H8"/>',
+ brush:'<path d="M18.4 3.6a2 2 0 0 1 2.8 2.8L12 15.6 8.4 12z"/><path d="M8.4 12C5 12 4 15 4 17c0 1.5-1 2.5-2 3 4 1 9 0 10-4.4"/>',pal:'<path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/>',ear:'<circle cx="12" cy="14" r="7"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/>',mouth:'<path d="M5 10q7 9 14 0z"/>',hat:'<path d="M4 18L3 7l5 4 4-7 4 7 5-4-1 11z"/>',frame:'<rect x="4" y="4" width="16" height="16" rx="4"/>',dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
 };
 const ic=(n,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -64,11 +65,60 @@ function scene(cat,seed){
 }
 
 /* avatars */
-const AVC=['#f2545b','#3d7bfd','#f2a93b','#1fb877','#db2777','#7c3aed','#0891b2','#ea580c'];
-function avatar(i){i=Math.abs(i|0)%16;const c=AVC[i%8],v=(i>>1)%4;
- const ears=[`<circle cx="14" cy="14" r="9" fill="${c}"/><circle cx="50" cy="14" r="9" fill="${c}"/>`,`<path d="M8 22L14 2l12 12zM56 22L50 2 38 14z" fill="${c}"/>`,`<path d="M32 8V0" stroke="${c}" stroke-width="4"/><circle cx="32" cy="2" r="4" fill="#ffd23f"/>`,`<path d="M14 14C10 6 16 2 20 8M50 14c4-8-2-12-6-6" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`][v];
- const mouth=i<8?'<path d="M24 42q8 7 16 0" stroke="#10292c" stroke-width="3" fill="none" stroke-linecap="round"/>':'<ellipse cx="32" cy="43" rx="5" ry="4" fill="#10292c"/>';
- return `<svg class="av" viewBox="0 0 64 64" aria-hidden="true">${ears}<circle cx="32" cy="36" r="24" fill="${c}"/><circle cx="32" cy="40" r="14" fill="#fff" opacity=".25"/><circle cx="24" cy="32" r="5" fill="#fff"/><circle cx="40" cy="32" r="5" fill="#fff"/><circle cx="25" cy="33" r="2.6" fill="#10292c"/><circle cx="41" cy="33" r="2.6" fill="#10292c"/>${mouth}</svg>`;
+/* Avatars: 0-15 are the classic presets; 16 and up encode a custom character
+   (colour, ears, eyes, mouth, hat, background) in one number. */
+const AVC=['#f2545b','#3d7bfd','#f2a93b','#1fb877','#db2777','#7c3aed','#0891b2','#ea580c','#65a30d','#475569','#c08457','#f472b6'];
+const AVBG=['none','#ffe4e1','#dbeafe','#fef3c7','#dcfce7','#ede9fe','#1f2937','#fde68a'];
+const AVN=[12,6,6,6,7,8];
+const AV_MAX=16+AVN.reduce((a,b)=>a*b,1)-1;
+function avDecode(v){v=Math.abs(v|0);if(v<16)return[v%8,(v>>1)%4,0,v<8?0:1,0,0];if(v>AV_MAX)v=AV_MAX;v-=16;return AVN.map(n=>{const r=v%n;v=Math.floor(v/n);return r})}
+function avEncode(p){let v=0,m=1;AVN.forEach((n,i)=>{v+=((p[i]|0)%n)*m;m*=n});return 16+v}
+function avatar(v){
+ const [ci,ea,ey,mo,ha,bg]=Array.isArray(v)?v:avDecode(v),c=AVC[ci],k='#10292c';
+ const ears=[`<circle cx="14" cy="14" r="9" fill="${c}"/><circle cx="50" cy="14" r="9" fill="${c}"/>`,
+  `<path d="M8 22L14 2l12 12zM56 22L50 2 38 14z" fill="${c}"/>`,
+  `<path d="M32 8V0" stroke="${c}" stroke-width="4"/><circle cx="32" cy="2" r="4" fill="#ffd23f"/>`,
+  `<path d="M14 14C10 6 16 2 20 8M50 14c4-8-2-12-6-6" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  `<ellipse cx="21" cy="8" rx="5" ry="12" fill="${c}"/><ellipse cx="43" cy="8" rx="5" ry="12" fill="${c}"/><ellipse cx="21" cy="9" rx="2" ry="8" fill="#fff" opacity=".4"/><ellipse cx="43" cy="9" rx="2" ry="8" fill="#fff" opacity=".4"/>`,
+  ''][ea];
+ const eye=(x,t)=>[`<circle cx="${x}" cy="32" r="5" fill="#fff"/><circle cx="${x+1}" cy="33" r="2.6" fill="${k}"/>`,
+  `<path d="M${x-4} 34q4-6 8 0" stroke="${k}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  `<circle cx="${x}" cy="32" r="5" fill="#fff"/><path d="M${x-5} 32a5 5 0 0 1 10 0z" fill="${c}"/><path d="M${x-5} 32h10" stroke="${k}" stroke-width="1.6"/><circle cx="${x}" cy="34" r="2" fill="${k}"/>`,
+  `<circle cx="${x}" cy="32" r="7" fill="#fff"/><circle cx="${x}" cy="33" r="4.5" fill="${k}"/><circle cx="${x+1.6}" cy="31" r="1.6" fill="#fff"/>`][t];
+ const eyes=ey<4?eye(24,ey)+eye(40,ey):ey===4?eye(24,0)+eye(40,1):eye(24,0)+eye(40,0)+`<circle cx="24" cy="32" r="7.5" fill="none" stroke="${k}" stroke-width="2"/><circle cx="40" cy="32" r="7.5" fill="none" stroke="${k}" stroke-width="2"/><path d="M31.5 32h1" stroke="${k}" stroke-width="2"/>`;
+ const mouth=[`<path d="M24 42q8 7 16 0" stroke="${k}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  `<ellipse cx="32" cy="43" rx="5" ry="4" fill="${k}"/>`,
+  `<path d="M23 41h18q-1 9-9 9t-9-9z" fill="${k}"/><path d="M25 41.5h14v3H25z" fill="#fff"/>`,
+  `<path d="M24 42q8 7 16 0" stroke="${k}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 45.5h5v3a2.5 2.5 0 0 1-5 0z" fill="#ff6b81"/>`,
+  `<path d="M26 44h12" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`,
+  `<path d="M25 42q3.5 4 7 0q3.5 4 7 0" stroke="${k}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`][mo];
+ const hat=['',
+  `<path d="M18 16L16 3l8 6 8-8 8 8 8-6-2 13z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/><circle cx="32" cy="10" r="2" fill="#f2545b"/>`,
+  `<path d="M12 22a20 16 0 0 1 40 0z" fill="#3d7bfd"/><path d="M40 21h20a3 3 0 0 1 0 4H40z" fill="#2a5ed8"/><circle cx="32" cy="7" r="2.5" fill="#2a5ed8"/>`,
+  `<path d="M11 24a21 19 0 0 1 42 0z" fill="#1fb877"/><path d="M10 20h44v6H10z" fill="#17935f" rx="3"/><circle cx="32" cy="4" r="5" fill="#fff"/>`,
+  `<path d="M9 36a23 25 0 0 1 46 0" stroke="${k}" stroke-width="4" fill="none"/><rect x="3" y="30" width="10" height="16" rx="5" fill="#f2545b"/><rect x="51" y="30" width="10" height="16" rx="5" fill="#f2545b"/>`,
+  `<path d="M40 14l-9-7v14zM40 14l9-7v14z" fill="#ff6b9d"/><circle cx="40" cy="14" r="3.5" fill="#e64a85"/>`,
+  `<path d="M22 18L32 -2 42 18z" fill="#7c3aed"/><path d="M26.5 9L37.5 9M24 14h16" stroke="#ffd23f" stroke-width="2.5"/><circle cx="32" cy="-1" r="3" fill="#ffd23f"/>`][ha];
+ const back=bg?`<circle cx="32" cy="32" r="32" fill="${AVBG[bg]}"/>`:'';
+ return `<svg class="av" viewBox="0 0 64 64" aria-hidden="true" overflow="visible">${back}${ears}<circle cx="32" cy="36" r="24" fill="${c}"/><circle cx="32" cy="40" r="14" fill="#fff" opacity=".25"/>${eyes}${mouth}${hat}</svg>`;
+}
+
+/* avatar picker grid: the presets, the person's own character, and a button to build one */
+function avGrid(w,cur,pick){
+ w.innerHTML='';const add=(v,lbl)=>{const b=el('button',v===cur?'on':'');b.type='button';b.innerHTML=avatar(v);b.setAttribute('aria-label',lbl);b.onclick=()=>{SFX.click();pick(v)};w.append(b)};
+ if(cur>=16)add(cur,'My avatar');for(let i=0;i<16;i++)add(i,'Avatar '+(i+1));
+ const e=el('button','edit');e.type='button';e.innerHTML=ic('brush');e.setAttribute('aria-label',t('custom'));e.title=t('custom');e.onclick=()=>{SFX.click();openAvEd(cur,pick)};w.append(e);
+}
+let AVE=null;
+const AVTABS=[['pal',0],['ear',1],['eye',2],['mouth',3],['hat',4],['frame',5]];
+function openAvEd(cur,done){AVE={p:avDecode(cur),tab:0,done};paintAvEd();show('sAv')}
+function paintAvEd(){
+ $('avPrev').innerHTML=avatar(AVE.p);
+ const tb=$('avTabs');tb.innerHTML='';AVTABS.forEach(([icn],i)=>{const b=el('button','chip'+(AVE.tab===i?' on':''));b.innerHTML=ic(icn);b.setAttribute('aria-label',icn);b.onclick=()=>{AVE.tab=i;SFX.click();paintAvEd()};tb.append(b)});
+ const op=$('avOpts');op.innerHTML='';const part=AVTABS[AVE.tab][1];
+ for(let o=0;o<AVN[part];o++){const q=AVE.p.slice();q[part]=o;const b=el('button',AVE.p[part]===o?'on':'');b.type='button';
+  if(part===0){b.className+=' sw';b.style.background=AVC[o]}else if(part===5){b.className+=' sw';if(o)b.style.background=AVBG[o];else b.innerHTML=ic('x')}else b.innerHTML=avatar(q);
+  b.setAttribute('aria-label',String(o+1));b.onclick=()=>{AVE.p=q;SFX.click();paintAvEd()};op.append(b)}
 }
 
 /* ---------- helpers ---------- */
@@ -106,8 +156,8 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l--
 
 
 /* ---------- extra text ---------- */
-Object.assign(T.en,{login:'Log in',register:'Create account',user:'Username',pass:'Password',regHint:'3–20 letters, numbers or _. Password at least 8 characters.',guestNote:'Playing as a guest. Create an account to keep your stats.',logout:'Log out',top:'Top players',games:'Games',wins:'Wins',acc:'Accuracy',points:'Points',best:'Best game',needLogin:'Log in to create quizzes.',e_bad_username:'Use 3–20 letters, numbers or _.',e_bad_password:'Password must have at least 8 characters.',e_username_taken:'That username is taken.',e_bad_credentials:'Wrong username or password.',e_rate_limited:'Too many attempts. Wait a few minutes.',e_generation_failed:'Could not create the quiz. Try again.',e_network:'Connection problem. Try again.',e_full:'This room is full',e_started:'This game has already started',e_kicked:'You were removed from the room',e_notfound:'Room not found — check the code',reconnect:'Reconnecting…',photo:'Photo'});
-Object.assign(T.pt,{login:'Iniciar sessão',register:'Criar conta',user:'Utilizador',pass:'Palavra-passe',regHint:'3–20 letras, números ou _. Palavra-passe com pelo menos 8 caracteres.',guestNote:'A jogar como convidado. Cria uma conta para guardar as tuas estatísticas.',logout:'Terminar sessão',top:'Melhores jogadores',games:'Jogos',wins:'Vitórias',acc:'Acerto',points:'Pontos',best:'Melhor jogo',needLogin:'Inicia sessão para criar quizzes.',e_bad_username:'Usa 3–20 letras, números ou _.',e_bad_password:'A palavra-passe precisa de pelo menos 8 caracteres.',e_username_taken:'Esse nome de utilizador já existe.',e_bad_credentials:'Utilizador ou palavra-passe errados.',e_rate_limited:'Demasiadas tentativas. Espera uns minutos.',e_generation_failed:'Não foi possível criar o quiz. Tenta outra vez.',e_network:'Problema de ligação. Tenta outra vez.',e_full:'Esta sala está cheia',e_started:'Este jogo já começou',e_kicked:'Foste removido da sala',e_notfound:'Sala não encontrada — verifica o código',reconnect:'A ligar de novo…',photo:'Foto'});
+Object.assign(T.en,{custom:'Make your character',login:'Log in',register:'Create account',user:'Username',pass:'Password',regHint:'3–20 letters, numbers or _. Password at least 8 characters.',guestNote:'Playing as a guest. Create an account to keep your stats.',logout:'Log out',top:'Top players',games:'Games',wins:'Wins',acc:'Accuracy',points:'Points',best:'Best game',needLogin:'Log in to create quizzes.',e_bad_username:'Use 3–20 letters, numbers or _.',e_bad_password:'Password must have at least 8 characters.',e_username_taken:'That username is taken.',e_bad_credentials:'Wrong username or password.',e_rate_limited:'Too many attempts. Wait a few minutes.',e_generation_failed:'Could not create the quiz. Try again.',e_network:'Connection problem. Try again.',e_full:'This room is full',e_started:'This game has already started',e_kicked:'You were removed from the room',e_notfound:'Room not found — check the code',reconnect:'Reconnecting…',photo:'Photo'});
+Object.assign(T.pt,{custom:'Cria a tua personagem',login:'Iniciar sessão',register:'Criar conta',user:'Utilizador',pass:'Palavra-passe',regHint:'3–20 letras, números ou _. Palavra-passe com pelo menos 8 caracteres.',guestNote:'A jogar como convidado. Cria uma conta para guardar as tuas estatísticas.',logout:'Terminar sessão',top:'Melhores jogadores',games:'Jogos',wins:'Vitórias',acc:'Acerto',points:'Pontos',best:'Melhor jogo',needLogin:'Inicia sessão para criar quizzes.',e_bad_username:'Usa 3–20 letras, números ou _.',e_bad_password:'A palavra-passe precisa de pelo menos 8 caracteres.',e_username_taken:'Esse nome de utilizador já existe.',e_bad_credentials:'Utilizador ou palavra-passe errados.',e_rate_limited:'Demasiadas tentativas. Espera uns minutos.',e_generation_failed:'Não foi possível criar o quiz. Tenta outra vez.',e_network:'Problema de ligação. Tenta outra vez.',e_full:'Esta sala está cheia',e_started:'Este jogo já começou',e_kicked:'Foste removido da sala',e_notfound:'Sala não encontrada — verifica o código',reconnect:'A ligar de novo…',photo:'Foto'});
 for(const k of ['writing','checking','welcome'])delete T.en[k];
 T.en.writing='Claude is writing your quiz';T.pt.writing='O Claude está a escrever o teu quiz';
 T.en.loadSub='Finding photos that do not give the answers away';T.pt.loadSub='A procurar fotos que não revelam as respostas';
@@ -141,7 +191,7 @@ function paintAuth(){
  $('aPass').autocomplete=aMode==='login'?'current-password':'new-password';
  $('aAvWrap').style.display=aMode==='reg'?'':'none';$('aHint').textContent=aMode==='reg'?t('regHint'):'';
  $('aGo').innerHTML=ic(aMode==='login'?'login':'user')+'<span></span>';$('aGo').lastChild.textContent=aMode==='login'?t('login'):t('register');
- const w=$('aAvs');w.innerHTML='';for(let i=0;i<16;i++){const b=el('button',i===aAv?'on':'');b.type='button';b.innerHTML=avatar(i);b.setAttribute('aria-label','Avatar '+(i+1));b.onclick=()=>{aAv=i;paintAuth()};w.append(b)}
+ avGrid($('aAvs'),aAv,v=>{aAv=v;paintAuth()});
 }
 $('tLogin').onclick=()=>{aMode='login';$('aErr').textContent='';paintAuth()};
 $('tReg').onclick=()=>{aMode='reg';$('aErr').textContent='';paintAuth()};
@@ -162,7 +212,7 @@ async function openMe(){
  $('mOut').innerHTML=ic('login');$('mOut').title=t('logout');
  const s=STATS||{};const acc=s.answered?Math.round(100*s.correct/s.answered)+'%':'—';
  $('mStats').innerHTML='';[[t('games'),s.games|0],[t('wins'),s.wins|0],[t('acc'),acc],[t('points'),s.points|0],[t('best'),s.best|0]].forEach(([k,v])=>{const d=el('div','tile');d.append(el('b',null,String(v)),el('span',null,k));$('mStats').append(d)});
- const w=$('mAvs');w.innerHTML='';for(let i=0;i<16;i++){const b=el('button',i===ME.avatar?'on':'');b.innerHTML=avatar(i);b.setAttribute('aria-label','Avatar '+(i+1));b.onclick=async()=>{try{const d=await api('/api/me',{method:'PATCH',body:{avatar:i}});ME=d.user;SFX.click();paintMe();openMe()}catch(e){toast(errText(e))}};w.append(b)}
+ avGrid($('mAvs'),ME.avatar,async v=>{try{const d=await api('/api/me',{method:'PATCH',body:{avatar:v}});ME=d.user;paintMe();openMe()}catch(e){toast(errText(e))}});
  show('sMe');
  try{const d=await api('/api/leaderboard');const box=$('mTop');box.innerHTML='';(d.rows||[]).forEach((r,i)=>{const row=el('div','lr'+(r.username===ME.username?' me':''));row.append(el('span','rk',String(i+1)));const a=el('span');a.innerHTML=avatar(r.avatar|0);row.append(a,el('span','nm',String(r.username)),el('span','sc',String(r.points|0)));box.append(row)})}catch(e){}
 }
@@ -180,6 +230,7 @@ function paintStatic(){
  $('bHist').innerHTML=ic('hist');$('bSnd').innerHTML=ic(snd?'snd':'mute');
  $('nMinus').innerHTML=ic('minus');$('nPlus').innerHTML=ic('plus');$('lCopy').innerHTML=ic('copy');
  document.querySelectorAll('[data-back]').forEach(b=>b.innerHTML=ic('back'));
+ $('avRnd').innerHTML=ic('dice');$('avOk').innerHTML=ic('check')+'<span></span>';$('avOk').lastChild.textContent=t('save');
  document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic);e.style.display='contents'});
  $('lbIc').innerHTML=P.trophy;
  paintDiff();paintSugs();paintMe();if(curSec==='sAuth')paintAuth();
@@ -264,7 +315,7 @@ $('goJoin').onclick=()=>{
  if(ME){connect(c);return}
  $('nCode').textContent=c;$('pName').value=GUEST.name;paintAvs();show('sName');setTimeout(()=>$('pName').focus(),50);
 };
-function paintAvs(){const w=$('pAvs');w.innerHTML='';for(let i=0;i<16;i++){const b=el('button',i===GUEST.av?'on':'');b.innerHTML=avatar(i);b.setAttribute('aria-label','Avatar '+(i+1));b.onclick=()=>{GUEST.av=i;SFX.click();paintAvs()};w.append(b)}}
+function paintAvs(){avGrid($('pAvs'),GUEST.av,v=>{GUEST.av=v;try{localStorage.setItem('qz.guest',JSON.stringify(GUEST))}catch(e){}paintAvs()})}
 $('pName').addEventListener('keydown',e=>{if(e.key==='Enter')$('pGo').click()});
 $('pGo').onclick=()=>{const n=$('pName').value.trim().slice(0,16);if(!n){$('pName').focus();SFX.bad();return}GUEST.name=n;try{localStorage.setItem('qz.guest',JSON.stringify(GUEST))}catch(e){}connect(pendingJoin)};
 
@@ -382,6 +433,9 @@ function renderEnd(m,fresh){
 }
 
 /* ---------- start ---------- */
+$('avRnd').onclick=()=>{AVE.p=AVN.map(n=>Math.floor(Math.random()*n));SFX.go();paintAvEd()};
+$('avOk').onclick=()=>{const v=avEncode(AVE.p),f=AVE.done;SFX.ok();show(hist.pop()||'sHome',false);if(f)f(v)};
+
 paintStatic();loadMe();
 {const h=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{5}$/.test(h)){$('jCode').value=h;history.replaceState(null,'',location.pathname)}}
 }

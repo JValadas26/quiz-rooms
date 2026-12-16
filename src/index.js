@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
+// Avatars: 0-15 are presets, 16 and up encode a custom character (12*6*6*6*7*8 combinations).
+const AV_MAX = 16 + 12 * 6 * 6 * 6 * 7 * 8 - 1;
 export { Room } from "./room.js";
 
 /* ---------------- helpers ---------------- */
@@ -182,7 +184,7 @@ async function api(req, env, url) {
     const id = crypto.randomUUID();
     const salt = rand(16);
     const hash = await hashPassword(password, salt);
-    const av = Math.max(0, Math.min(15, b.avatar | 0));
+    const av = Math.max(0, Math.min(AV_MAX, b.avatar | 0));
     await env.DB.batch([
       env.DB.prepare("INSERT INTO users (id, username, pass_hash, salt, iters, avatar, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(id, username, hash, salt, PBKDF2_ITERS, av, now()),
       env.DB.prepare("INSERT INTO stats (user_id) VALUES (?)").bind(id),
@@ -219,7 +221,7 @@ async function api(req, env, url) {
   if (p === "/api/me" && m === "PATCH") {
     if (!user) return err(401, "login_required");
     const b = await readJson(req);
-    const av = Math.max(0, Math.min(15, b.avatar | 0));
+    const av = Math.max(0, Math.min(AV_MAX, b.avatar | 0));
     await env.DB.prepare("UPDATE users SET avatar = ? WHERE id = ?").bind(av, user.id).run();
     return json({ user: { id: user.id, username: user.username, avatar: av } });
   }

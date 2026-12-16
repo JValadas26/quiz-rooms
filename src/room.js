@@ -1,3 +1,5 @@
+// Avatars: 0-15 are presets, 16 and up encode a custom character (12*6*6*6*7*8 combinations).
+const AV_MAX = 16 + 12 * 6 * 6 * 6 * 7 * 8 - 1;
 /* One live game room. The server holds the answers and the clock, so clients cannot cheat. */
 const DEF = { max: 20, timer: 20, pts: 1, speed: true, shuf: true, lb: true, auto: false, hostPlay: true };
 const TIMERS = [0, 10, 20, 30, 60]; // 0 = no timer: the question stays until everyone answers or the host moves on
@@ -121,7 +123,7 @@ export class Room {
     if (!name) { this.send(ws, { t: "error", e: "name" }); return ws.close(4004, "name"); }
     const p = {
       pid: crypto.randomUUID().slice(0, 12), tok: crypto.randomUUID().replace(/-/g, ""),
-      userId: user?.id || null, name, av: Math.max(0, Math.min(15, m.av | 0)), isHost,
+      userId: user?.id || null, name, av: Math.max(0, Math.min(AV_MAX, m.av | 0)), isHost,
       score: 0, ans: {}, correct: 0, answered: 0, conns: new Set([ws]), joined: Date.now(),
     };
     this.players.set(p.pid, p); this.socks.set(ws, p.pid);
