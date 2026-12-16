@@ -35,3 +35,13 @@ CREATE TABLE IF NOT EXISTS attempts (
   count INTEGER NOT NULL,
   window_start INTEGER NOT NULL
 );
+
+-- Photos people upload for their own (manual) quizzes, resized in the browser first.
+CREATE TABLE IF NOT EXISTS images (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  mime TEXT NOT NULL,
+  data BLOB NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS images_user ON images(user_id);

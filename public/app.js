@@ -28,7 +28,7 @@ const P={
  inf:'<path d="M7 8.5a3.5 3.5 0 1 0 0 7c2.5 0 7.5-7 10-7a3.5 3.5 0 1 1 0 7c-2.5 0-7.5-7-10-7z"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',hourglass:'<path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9"/>',
  img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',login:'<path d="M10 3H5v18h5M14 17l5-5-5-5M19 12H8"/>',
  tv:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',hair:'<path d="M4 14c0-6 3.6-10 8-10s8 4 8 10"/><path d="M4 14c3 0 6-2 7-6 1 3 4 5 9 6"/>',glasses:'<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 13L5 8M20.5 13L19 8"/>',brush:'<path d="M18.4 3.6a2 2 0 0 1 2.8 2.8L12 15.6 8.4 12z"/><path d="M8.4 12C5 12 4 15 4 17c0 1.5-1 2.5-2 3 4 1 9 0 10-4.4"/>',pal:'<path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/>',ear:'<circle cx="12" cy="14" r="7"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/>',mouth:'<path d="M5 10q7 9 14 0z"/>',hat:'<path d="M4 18L3 7l5 4 4-7 4 7 5-4-1 11z"/>',frame:'<rect x="4" y="4" width="16" height="16" rx="4"/>',dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>',
- globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
+ chev:'<path d="M6 9l6 6 6-6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
 };
 const ic=(n,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const SH=['<path d="M12 3l10 18H2z"/>','<path d="M12 2l10 10-10 10L2 12z"/>','<circle cx="12" cy="12" r="10"/>','<rect x="3" y="3" width="18" height="18" rx="3"/>'];
@@ -128,8 +128,8 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l--
 
 
 /* ---------- extra text ---------- */
-Object.assign(T.en,{next:'Next',myQuizzes:'My quizzes',myOwn:'Create your own quiz',withAI:'With AI',manual:'Manually',prompt:'Prompt',pastePh:'Paste your AI’s answer here',file:'File',promptCopied:'Prompt copied: paste it in your AI',qTitle:'Quiz title',qPh:'Question',aPh:'Answer',e_incomplete:'Fill in the title, each question and its 4 answers, and tap the right answer.',e_bad_paste:'Could not find a quiz in that text. Paste the AI’s whole answer.',e_ai_not_configured:'Quiz writing is not set up on the server yet (missing API key).',custom:'Make your character',login:'Log in',register:'Create account',user:'Username',pass:'Password',regHint:'3–20 letters, numbers or _. Password at least 8 characters.',guestNote:'Playing as a guest. Create an account to keep your stats.',logout:'Log out',top:'Top players',games:'Games',wins:'Wins',acc:'Accuracy',points:'Points',best:'Best game',needLogin:'Log in to create quizzes.',e_bad_username:'Use 3–20 letters, numbers or _.',e_bad_password:'Password must have at least 8 characters.',e_username_taken:'That username is taken.',e_bad_credentials:'Wrong username or password.',e_rate_limited:'Too many attempts. Wait a few minutes.',e_generation_failed:'Could not create the quiz. Try again.',e_network:'Connection problem. Try again.',e_full:'This room is full',e_started:'This game has already started',e_kicked:'You were removed from the room',e_notfound:'Room not found — check the code',reconnect:'Reconnecting…',photo:'Photo'});
-Object.assign(T.pt,{next:'Seguinte',myQuizzes:'Os meus quizzes',myOwn:'Cria o teu próprio quiz',withAI:'Com IA',manual:'Manualmente',prompt:'Prompt',pastePh:'Cola aqui a resposta da tua IA',file:'Ficheiro',promptCopied:'Prompt copiado: cola-o na tua IA',qTitle:'Título do quiz',qPh:'Pergunta',aPh:'Resposta',e_incomplete:'Preenche o título, cada pergunta e as 4 respostas, e toca na resposta certa.',e_bad_paste:'Não encontrei um quiz nesse texto. Cola a resposta completa da IA.',e_ai_not_configured:'A criação de quizzes ainda não está configurada no servidor (falta a chave da API).',custom:'Cria a tua personagem',login:'Iniciar sessão',register:'Criar conta',user:'Utilizador',pass:'Palavra-passe',regHint:'3–20 letras, números ou _. Palavra-passe com pelo menos 8 caracteres.',guestNote:'A jogar como convidado. Cria uma conta para guardar as tuas estatísticas.',logout:'Terminar sessão',top:'Melhores jogadores',games:'Jogos',wins:'Vitórias',acc:'Acerto',points:'Pontos',best:'Melhor jogo',needLogin:'Inicia sessão para criar quizzes.',e_bad_username:'Usa 3–20 letras, números ou _.',e_bad_password:'A palavra-passe precisa de pelo menos 8 caracteres.',e_username_taken:'Esse nome de utilizador já existe.',e_bad_credentials:'Utilizador ou palavra-passe errados.',e_rate_limited:'Demasiadas tentativas. Espera uns minutos.',e_generation_failed:'Não foi possível criar o quiz. Tenta outra vez.',e_network:'Problema de ligação. Tenta outra vez.',e_full:'Esta sala está cheia',e_started:'Este jogo já começou',e_kicked:'Foste removido da sala',e_notfound:'Sala não encontrada — verifica o código',reconnect:'A ligar de novo…',photo:'Foto'});
+Object.assign(T.en,{next:'Next',myQuizzes:'My quizzes',myOwn:'Create your own quiz',withAI:'With AI',manual:'Manually',prompt:'Prompt',pastePh:'Paste your AI’s answer here',file:'File',promptCopied:'Prompt copied: paste it in your AI',qTitle:'Quiz title',qPh:'Question',aPh:'Answer',e_bad_image:'That image could not be used. Try a JPEG or PNG photo.',e_incomplete:'Fill in the title, each question and its 4 answers, and tap the right answer.',e_bad_paste:'Could not find a quiz in that text. Paste the AI’s whole answer.',e_ai_not_configured:'Quiz writing is not set up on the server yet (missing API key).',custom:'Make your character',login:'Log in',register:'Create account',user:'Username',pass:'Password',regHint:'3–20 letters, numbers or _. Password at least 8 characters.',guestNote:'Playing as a guest. Create an account to keep your stats.',logout:'Log out',top:'Top players',games:'Games',wins:'Wins',acc:'Accuracy',points:'Points',best:'Best game',needLogin:'Log in to create quizzes.',e_bad_username:'Use 3–20 letters, numbers or _.',e_bad_password:'Password must have at least 8 characters.',e_username_taken:'That username is taken.',e_bad_credentials:'Wrong username or password.',e_rate_limited:'Too many attempts. Wait a few minutes.',e_generation_failed:'Could not create the quiz. Try again.',e_network:'Connection problem. Try again.',e_full:'This room is full',e_started:'This game has already started',e_kicked:'You were removed from the room',e_notfound:'Room not found — check the code',reconnect:'Reconnecting…',photo:'Photo'});
+Object.assign(T.pt,{next:'Seguinte',myQuizzes:'Os meus quizzes',myOwn:'Cria o teu próprio quiz',withAI:'Com IA',manual:'Manualmente',prompt:'Prompt',pastePh:'Cola aqui a resposta da tua IA',file:'Ficheiro',promptCopied:'Prompt copiado: cola-o na tua IA',qTitle:'Título do quiz',qPh:'Pergunta',aPh:'Resposta',e_bad_image:'Não foi possível usar essa imagem. Experimenta uma foto JPEG ou PNG.',e_incomplete:'Preenche o título, cada pergunta e as 4 respostas, e toca na resposta certa.',e_bad_paste:'Não encontrei um quiz nesse texto. Cola a resposta completa da IA.',e_ai_not_configured:'A criação de quizzes ainda não está configurada no servidor (falta a chave da API).',custom:'Cria a tua personagem',login:'Iniciar sessão',register:'Criar conta',user:'Utilizador',pass:'Palavra-passe',regHint:'3–20 letras, números ou _. Palavra-passe com pelo menos 8 caracteres.',guestNote:'A jogar como convidado. Cria uma conta para guardar as tuas estatísticas.',logout:'Terminar sessão',top:'Melhores jogadores',games:'Jogos',wins:'Vitórias',acc:'Acerto',points:'Pontos',best:'Melhor jogo',needLogin:'Inicia sessão para criar quizzes.',e_bad_username:'Usa 3–20 letras, números ou _.',e_bad_password:'A palavra-passe precisa de pelo menos 8 caracteres.',e_username_taken:'Esse nome de utilizador já existe.',e_bad_credentials:'Utilizador ou palavra-passe errados.',e_rate_limited:'Demasiadas tentativas. Espera uns minutos.',e_generation_failed:'Não foi possível criar o quiz. Tenta outra vez.',e_network:'Problema de ligação. Tenta outra vez.',e_full:'Esta sala está cheia',e_started:'Este jogo já começou',e_kicked:'Foste removido da sala',e_notfound:'Sala não encontrada — verifica o código',reconnect:'A ligar de novo…',photo:'Foto'});
 for(const k of ['writing','checking','welcome'])delete T.en[k];
 T.en.writing='Claude is writing your quiz';T.pt.writing='O Claude está a escrever o teu quiz';
 T.en.loadSub='Finding photos that do not give the answers away';T.pt.loadSub='A procurar fotos que não revelam as respostas';
@@ -259,7 +259,7 @@ Rules:
 - Write every text in English ("en") and European Portuguese ("pt", Portugal spelling).
 - "c" is the position (0-3) of the correct answer in "a".
 - "f" is one short true sentence explaining the answer.
-- "s" is 3 short English search phrases for a real photo that sets the scene WITHOUT showing or naming the correct answer or any option, from specific to very common (for "Which planet is largest?": "observatory telescope night", "night sky stars", "telescope").
+- "s" is 3 short English search phrases (1-3 words each) for a real photo on Wikimedia Commons that clearly matches what THIS question is about, WITHOUT showing or naming the correct answer or any option. Use concrete, photographable things straight from the question's subject: for a question about a ninja technique use "ninja", "shuriken", "martial arts"; for "Which planet is largest?" use "telescope", "night sky". For fiction (anime, films, games) use the real-world things the question is about, never side details of the story such as a character's favourite food. Most specific first; the last one a very common subject that surely has photos.
 - "category" is one of: ${Object.keys(CATS).join(', ')}.
 - Plain text only inside the texts: no links, no HTML, no markdown.
 
@@ -278,7 +278,20 @@ $('cImport').onclick=async()=>{
 
 /* ---------- manually ---------- */
 let ED=null;
-const blankQ=()=>({q:'',a:['','','',''],c:-1});
+const blankQ=()=>({q:'',a:['','','',''],c:-1,img:null});
+/* Photos for manual quizzes: shrunk in the browser (max 1280 px, JPEG) before upload. */
+async function shrinkImg(file){
+ const bmp=await createImageBitmap(file);const k=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+ const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+ let qv=.85,u;do{u=cv.toDataURL('image/jpeg',qv);qv-=.15}while(u.length>1000000&&qv>.3);return u;
+}
+async function setQImg(q,file){
+ if(!file||!/^image\//.test(file.type)){SFX.bad();return}
+ q.busy=true;paintEd();
+ try{const d=await api('/api/img',{method:'POST',body:{data:await shrinkImg(file)}});q.img=d.url;SFX.ok()}
+ catch(e){toast(errText(e));SFX.bad()}
+ q.busy=false;paintEd();
+}
 function openEditor(){ED={cat:'general',qs:[blankQ(),blankQ(),blankQ()]};$('eTitle').value='';$('eErr').textContent='';paintEd();show('sEdit');setTimeout(()=>$('eTitle').focus(),50)}
 function paintEd(){
  const cw=$('eCats');cw.innerHTML='';Object.keys(CATS).forEach(c=>{const b=el('button','chip'+(ED.cat===c?' on':''));b.type='button';b.style.background=CATS[c].c;b.innerHTML=catIc(c,24);b.title=catName(c);b.setAttribute('aria-label',catName(c));b.onclick=()=>{ED.cat=c;SFX.click();paintEd()};cw.append(b)});
@@ -288,14 +301,19 @@ function paintEd(){
   const qin=el('input','txt');qin.maxLength=120;qin.placeholder=t('qPh');qin.value=q.q;qin.oninput=()=>{q.q=qin.value};
   const ga=el('div','ea');q.a.forEach((a,ai)=>{const row=el('div','ans1 c'+ai);const ok=el('button','ok'+(q.c===ai?' on':''));ok.type='button';ok.innerHTML=q.c===ai?ic('check'):shape(ai);ok.setAttribute('aria-label','Correct');ok.onclick=()=>{q.c=ai;SFX.click();paintEd()};
    const inp=el('input');inp.maxLength=40;inp.placeholder=t('aPh')+' '+(ai+1);inp.value=a;inp.oninput=()=>{q.a[ai]=inp.value};row.append(ok,inp);ga.append(row)});
-  card.append(hd,qin,ga);w.append(card)});
+  const slot=el('div','eimg'+(q.img?' has':'')+(q.busy?' busy':''));
+  if(q.img){const im=new Image();im.src=q.img;im.alt='';const x=el('button','ib');x.type='button';x.innerHTML=ic('x');x.setAttribute('aria-label','Remove');x.onclick=()=>{q.img=null;SFX.click();paintEd()};slot.append(im,x)}
+  else{const lb=el('label');lb.innerHTML=ic(q.busy?'hourglass':'img');lb.setAttribute('aria-label','Image');const fi=el('input');fi.type='file';fi.accept='image/*';fi.hidden=true;fi.onchange=()=>setQImg(q,fi.files[0]);lb.append(fi);slot.append(lb)}
+  card.addEventListener('dragover',e=>{e.preventDefault();card.classList.add('drop')});card.addEventListener('dragleave',()=>card.classList.remove('drop'));
+  card.addEventListener('drop',e=>{e.preventDefault();card.classList.remove('drop');const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)setQImg(q,f)});
+  card.append(hd,slot,qin,ga);w.append(card)});
 }
 $('eAdd').onclick=()=>{if(ED.qs.length>=30)return;ED.qs.push(blankQ());SFX.click();paintEd();const l=$('eQs').lastChild;l.scrollIntoView({behavior:'smooth',block:'center'});l.querySelector('input').focus()};
 $('eSave').onclick=async()=>{
  const title=$('eTitle').value.trim();const used=ED.qs.filter(q=>q.q.trim()||q.a.some(a=>a.trim()));
- if(!title||!used.length||used.some(q=>!q.q.trim()||q.a.some(a=>!a.trim())||q.c<0)){$('eErr').textContent=t('e_incomplete');SFX.bad();return}
+ if(ED.qs.some(q=>q.busy))return;if(!title||!used.length||used.some(q=>!q.q.trim()||q.a.some(a=>!a.trim())||q.c<0)){$('eErr').textContent=t('e_incomplete');SFX.bad();return}
  $('eSave').disabled=true;$('eErr').textContent='';
- try{const d=await api('/api/quizzes',{method:'POST',body:{topic:title,diff:1,quiz:{title:{en:title},category:ED.cat,questions:used.map(q=>({q:{en:q.q.trim()},a:q.a.map(a=>({en:a.trim()})),c:q.c,f:{en:''},s:[]}))}}});
+ try{const d=await api('/api/quizzes',{method:'POST',body:{topic:title,diff:1,quiz:{title:{en:title},category:ED.cat,questions:used.map(q=>({q:{en:q.q.trim()},a:q.a.map(a=>({en:a.trim()})),c:q.c,f:{en:''},s:[],img:q.img||undefined}))}}});
   H=[d.quiz,...H];toast(t('saved'));SFX.ok();openMine()}
  catch(e){$('eErr').textContent=errText(e);SFX.bad()}
  finally{$('eSave').disabled=false}
@@ -312,18 +330,37 @@ $('doGen').onclick=async()=>{
 /* ---------- history ---------- */
 let H=[],hCat='all';
 async function loadHist(){try{const d=await api('/api/quizzes');H=d.quizzes||[]}catch(e){}}
+let hOpen={};try{hOpen=JSON.parse(localStorage.getItem('qz.hopen')||'{}')}catch(e){}
+const okImg=u=>typeof u==='string'&&(u.startsWith('https://upload.wikimedia.org/')||/^\/api\/img\/[0-9a-f-]{36}$/.test(u));
+const coverOf=q=>{const x=(q.qs||[]).find(z=>z.img&&okImg(z.img.url));return x?x.img.url:null};
+/* My quizzes: one collapsible row of cover cards per category. */
 function renderHist(){
  const cats=['all',...Object.keys(CATS).filter(c=>H.some(q=>q.cat===c))];if(!cats.includes(hCat))hCat='all';
  const hc=$('hCats');hc.innerHTML='';
  cats.forEach(c=>{const b=el('button','chip'+(hCat===c?' on':''));if(c==='all')b.textContent=t('all');else{b.innerHTML=catIc(c,24);b.style.background=hCat===c?'':CATS[c].c;b.style.color='#fff';b.setAttribute('aria-label',catName(c));b.title=catName(c);b.append(el('span',null,String(H.filter(q=>q.cat===c).length)))}b.onclick=()=>{hCat=c;SFX.click();renderHist()};hc.append(b)});
- const l=$('hList');l.innerHTML='';const list=H.filter(q=>hCat==='all'||q.cat===hCat);
- if(!list.length){l.innerHTML=`<div class="empty" style="grid-column:1/-1">${ic('hist')}<p></p></div>`;l.querySelector('p').textContent=t('empty');return}
- list.forEach(q=>{const it=el('div','hi');const c=el('div','cat');c.style.background=CATS[catOf(q.cat)].c;c.innerHTML=catIc(q.cat);
-  const mid=el('div');mid.append(el('h3',null,L(q.title)));const sm=el('small');sm.innerHTML=ic('hash')+'<span></span>'+ic('bolt')+'<span></span>'+ic('clock')+'<span></span>';const sp=sm.querySelectorAll('span');sp[0].textContent=q.qs.length;sp[1].textContent=(q.diff|0)+1;sp[2].textContent=new Date(q.at||0).toLocaleDateString(lang==='pt'?'pt-PT':'en-GB',{day:'numeric',month:'short'});mid.append(sm);
-  const bt=el('div','btns');const p=el('button','ib on');p.innerHTML=ic('play');p.setAttribute('aria-label',t('again'));p.onclick=()=>{SFX.click();hostRoom(q.id)};
-  const d=el('button','ib');d.innerHTML=ic('trash');d.setAttribute('aria-label','Delete');d.onclick=async()=>{try{await api('/api/quizzes/'+q.id,{method:'DELETE'});H=H.filter(x=>x.id!==q.id);toast(t('deleted'));renderHist()}catch(e){toast(errText(e))}};
-  bt.append(p,d);it.append(c,mid,bt);l.append(it)});
+ const l=$('hList');l.innerHTML='';
+ const groups=(hCat==='all'?Object.keys(CATS):[hCat]).map(c=>[c,H.filter(q=>catOf(q.cat)===c)]).filter(([,a])=>a.length);
+ if(!groups.length){l.innerHTML=`<div class="empty">${ic('hist')}<p></p></div>`;l.querySelector('p').textContent=t('empty');return}
+ groups.forEach(([c,list])=>{
+  const sec=el('div','hsec'+(hOpen[c]===false?' shut':''));
+  const hd=el('button','hhead');hd.type='button';hd.innerHTML=`<span class="dot" style="background:${CATS[c].c}">${catIc(c,18)}</span><b></b><small></small>${ic('chev')}`;
+  hd.querySelector('b').textContent=catName(c);hd.querySelector('small').textContent=String(list.length);hd.setAttribute('aria-expanded',String(hOpen[c]!==false));
+  hd.onclick=()=>{hOpen[c]=hOpen[c]===false;try{localStorage.setItem('qz.hopen',JSON.stringify(hOpen))}catch(e){}sec.classList.toggle('shut',hOpen[c]===false);hd.setAttribute('aria-expanded',String(hOpen[c]!==false));SFX.click()};
+  const row=el('div','hrow');
+  list.forEach(q=>{const card=el('div','hcard');
+   const cv=el('button','cov');cv.type='button';cv.style.background=CATS[c].c;cv.setAttribute('aria-label',t('again')+': '+L(q.title));
+   const u=coverOf(q),art=()=>{cv.innerHTML=catIc(c,48)};
+   if(u){const im=new Image();im.alt='';im.loading='lazy';im.referrerPolicy='no-referrer';im.onerror=art;im.src=u;cv.append(im)}else art();
+   const pl=el('span','pl');pl.innerHTML=ic('play');cv.append(pl);cv.onclick=()=>{SFX.click();hostRoom(q.id)};
+   const info=el('div','hinfo');info.append(el('h3',null,L(q.title)));const sm=el('small');sm.innerHTML=ic('hash')+'<span></span>'+ic('bolt')+'<span></span>';const sp=sm.querySelectorAll('span');sp[0].textContent=q.qs.length;sp[1].textContent=(q.diff|0)+1;info.append(sm);
+   const d=el('button','del');d.type='button';d.innerHTML=ic('trash');d.setAttribute('aria-label','Delete');d.onclick=async()=>{try{await api('/api/quizzes/'+q.id,{method:'DELETE'});H=H.filter(x=>x.id!==q.id);toast(t('deleted'));renderHist()}catch(e){toast(errText(e))}};
+   card.append(cv,info,d);row.append(card)});
+  sec.append(hd,row);l.append(sec)});
+ coverSoon();
 }
+/* Quizzes made with AI get their photos (and so a cover) in the background. */
+const coverTried=new Set();let coverBusy=false;
+async function coverSoon(){if(coverBusy)return;const q=H.find(x=>!x.manual&&!coverTried.has(x.id)&&!coverOf(x));if(!q)return;coverBusy=true;coverTried.add(q.id);try{await fillPhotos(q)}catch(e){}coverBusy=false;if(curSec==='sHist')renderHist()}
 
 /* ---------- room connection ---------- */
 let ws=null,S=null,pendingJoin=null,wantOpen=false,retry=0,lastKey='',tickT=0,myPid=null;
@@ -342,7 +379,7 @@ function searchPhotos(term){
  photoCache.set(k,pr);return pr;
 }
 async function fillPhotos(q){
- if(!q||!Array.isArray(q.qs)||q.qs.every(x=>x.img))return q;
+ if(!q||!Array.isArray(q.qs)||q.manual||q.qs.every(x=>x.img))return q;
  const used=new Set(q.qs.map(x=>x.img&&x.img.url).filter(Boolean)),out=[];
  const lists=await Promise.all(q.qs.map(x=>x.img?null:Promise.all((Array.isArray(x.s)?x.s:[x.s]).filter(Boolean).slice(0,3).map(searchPhotos))));
  for(let i=0;i<q.qs.length;i++){if(!lists[i])continue;
@@ -390,8 +427,8 @@ function leave(){wantOpen=false;musicOn(false);clearInterval(tickT);if(ws){try{w
 const sendWs=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
 
 /* ---------- lobby (host) ---------- */
-const SETS=[['users','max','step',[2,50,1]],['clock','timer','chips',[0,10,20,30,60]],['star','pts','chips',[0,1,2]],['bolt','speed','tog'],['shuffle','shuf','tog'],['trophy','lb','tog'],['auto','auto','tog'],['hostp','hostPlay','tog'],['tv','big','tog']];
-const SETN={max:['Max players','Máximo de jogadores'],timer:['Time per question','Tempo por pergunta'],pts:['Points','Pontos'],speed:['Speed bonus','Bónus de rapidez'],shuf:['Shuffle questions and answers','Baralhar perguntas e respostas'],lb:['Leaderboard between questions','Classificação entre perguntas'],auto:['Auto advance','Avançar sozinho'],hostPlay:['Host also plays','O anfitrião também joga'],big:['Questions only on the host screen','Perguntas só no ecrã do anfitrião']};
+const SETS=[['users','max','step',[2,50,1]],['clock','timer','chips',[0,10,20,30,60]],['star','pts','chips',[0,1,2]],['bolt','speed','tog'],['shuffle','shuf','tog'],['trophy','lb','tog'],['auto','auto','tog'],['hostp','hostPlay','tog'],['img','img','tog'],['tv','big','tog']];
+const SETN={max:['Max players','Máximo de jogadores'],timer:['Time per question','Tempo por pergunta'],pts:['Points','Pontos'],speed:['Speed bonus','Bónus de rapidez'],shuf:['Shuffle questions and answers','Baralhar perguntas e respostas'],lb:['Leaderboard between questions','Classificação entre perguntas'],auto:['Auto advance','Avançar sozinho'],hostPlay:['Host also plays','O anfitrião também joga'],big:['Questions only on the host screen','Perguntas só no ecrã do anfitrião'],img:['Photos','Fotos']};
 function setChange(k,v){const s={...S.set,[k]:v};sendWs({t:'settings',set:s});SFX.click()}
 function paintSets(){
  const w=$('lSets');w.innerHTML='';const SET=S.set;
@@ -432,7 +469,7 @@ function render(m,force){
 const plays=m=>m.players.some(p=>p.pid===m.you&&p.plays);
 function sceneFor(m){
  const box=$('qScene');box.innerHTML='';box.className='scene';
- const im=m.q&&m.q.img;if(!(im&&typeof im.url==='string'&&im.url.startsWith('https://upload.wikimedia.org/'))){box.classList.add('none');return}
+ const im=m.q&&m.q.img;if(!(im&&typeof im.url==='string'&&(im.url.startsWith('https://upload.wikimedia.org/')||/^\/api\/img\/[0-9a-f-]{36}$/.test(im.url)))){box.classList.add('none');return}
  box.classList.add('load');const i=new Image();i.alt='';i.referrerPolicy='no-referrer';i.onerror=()=>{box.className='scene none'};i.onload=()=>{box.classList.remove('load');box.innerHTML='';box.append(i);if(im.page&&String(im.page).startsWith('https://')){const a=el('a','credit',[t('photo'),im.by,im.lic].filter(Boolean).join(' · '));a.href=im.page;a.target='_blank';a.rel='noopener';box.append(a)}};i.src=im.url
 }
 function renderQ(m,keep){

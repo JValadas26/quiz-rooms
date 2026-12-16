@@ -135,7 +135,7 @@ Rules:
 - "c" is the index (0-3) of the correct answer in "a"; spread correct answers across positions.
 - Write every text in English (en) and European Portuguese (pt, pt-PT spelling).
 - "f" is one short true sentence explaining the answer, shown after the reveal.
-- "s" is a list of 3 short English search phrases (2-4 words each) for a real photograph that sets the scene WITHOUT showing, naming or hinting at the correct answer or any of the options. Go from specific to broad, and make the last one a very common subject that surely has photos (for "Which planet is largest?": "observatory telescope night", "night sky stars", "telescope"; never "Jupiter").
+- "s" is 3 short English search phrases (1-3 words each) for a real photo on Wikimedia Commons that clearly matches what THIS question is about, WITHOUT showing or naming the correct answer or any option. Use concrete, photographable things straight from the question's subject: for a question about a ninja technique use "ninja", "shuriken", "martial arts"; for "Which planet is largest?" use "telescope", "night sky". For fiction (anime, films, games) use the real-world things the question is about, never side details of the story such as a character's favourite food. Most specific first; the last one a very common subject that surely has photos.
 - "category" is the one category that fits the topic best.
 Return exactly ${n} questions.`;
 }
@@ -178,6 +178,15 @@ function cleanImg(x) {
   if (!/^https:\/\/upload\.wikimedia\.org\/[^\s"'<>]+$/.test(url)) return null;
   if (!/^https:\/\/commons\.wikimedia\.org\/[^\s"'<>]+$/.test(page)) return null;
   return { url, page, by: str(x?.by, 120), lic: str(x?.lic, 60) };
+}
+
+/* Uploaded photos: only real JPEG, PNG or WebP files, recognised by their first bytes. */
+const IMG_PATH = /^\/api\/img\/([0-9a-f-]{36})$/;
+function sniffImage(b) {
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (b.length > 12 && String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return "image/webp";
+  return null;
 }
 
 /* ---------------- API ---------------- */
@@ -267,8 +276,33 @@ async function api(req, env, url) {
   }
   if (del && m === "DELETE") {
     if (!user) return err(401, "login_required");
-    await env.DB.prepare("DELETE FROM quizzes WHERE id = ? AND user_id = ?").bind(del[1], user.id).run();
+    const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ? AND user_id = ?").bind(del[1], user.id).first();
+    const ids = row ? [...new Set([...row.data.matchAll(/\/api\/img\/([0-9a-f-]{36})/g)].map((x) => x[1]))] : [];
+    const st = [env.DB.prepare("DELETE FROM quizzes WHERE id = ? AND user_id = ?").bind(del[1], user.id)];
+    if (ids.length) st.push(env.DB.prepare(`DELETE FROM images WHERE user_id = ? AND id IN (${ids.map(() => "?").join(",")})`).bind(user.id, ...ids));
+    await env.DB.batch(st);
     return json({ ok: true });
+  }
+
+  if (p === "/api/img" && m === "POST") {
+    if (!user) return err(401, "login_required");
+    if (!(await limit(env, "img:" + user.id, 300, 86400e3))) return err(429, "rate_limited");
+    const b = await readJson(req, 1100000);
+    const mt = String(b.data || "").match(/^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+    if (!mt) return err(400, "bad_image");
+    let bytes;
+    try { bytes = Uint8Array.from(atob(mt[1]), (c) => c.charCodeAt(0)); } catch { return err(400, "bad_image"); }
+    const mime = sniffImage(bytes);
+    if (!mime || bytes.length > 800000) return err(400, "bad_image");
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO images (id, user_id, mime, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, user.id, mime, bytes, now()).run();
+    return json({ url: "/api/img/" + id }, 201);
+  }
+  const im = p.match(IMG_PATH);
+  if (im && m === "GET") {
+    const row = await env.DB.prepare("SELECT mime, data FROM images WHERE id = ?").bind(im[1]).first();
+    if (!row) return err(404, "not_found");
+    return new Response(new Uint8Array(row.data), { headers: { "content-type": row.mime, "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox" } });
   }
 
   if (p === "/api/config" && m === "GET") return json({ ai: env.MOCK_AI === "1" || !!env.ANTHROPIC_API_KEY });
@@ -287,6 +321,19 @@ async function api(req, env, url) {
       quiz = typeof b.raw === "string" ? parsePasted(b.raw) : (() => { try { return cleanQuiz(b.quiz); } catch { return null; } })();
       if (!quiz || quiz.qs.length < 1) return err(400, "bad_paste");
       quiz.qs = quiz.qs.slice(0, 30);
+      if (b.quiz && typeof b.raw !== "string") {
+        // Manual quiz: every question must be valid so photos line up, and only the person's own uploads are accepted.
+        const rq = Array.isArray(b.quiz.questions) ? b.quiz.questions : [];
+        if (rq.length !== quiz.qs.length) return err(400, "bad_paste");
+        quiz.manual = true;
+        const want = rq.map((q) => (typeof q?.img === "string" ? q.img.match(IMG_PATH)?.[1] : null));
+        const ids = [...new Set(want.filter(Boolean))];
+        if (ids.length) {
+          const r = await env.DB.prepare(`SELECT id FROM images WHERE user_id = ? AND id IN (${ids.map(() => "?").join(",")})`).bind(user.id, ...ids).all();
+          const mine = new Set(r.results.map((x) => x.id));
+          want.forEach((id, i) => { if (id && mine.has(id)) quiz.qs[i].img = { url: "/api/img/" + id }; });
+        }
+      }
     } else {
       if (env.MOCK_AI !== "1" && !env.ANTHROPIC_API_KEY) return err(503, "ai_not_configured");
       if (!(await limit(env, "gen:" + user.id, 20, 86400e3))) return err(429, "rate_limited");
