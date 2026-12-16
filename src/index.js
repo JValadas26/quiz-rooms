@@ -277,23 +277,26 @@ async function api(req, env, url) {
 
   if (p === "/api/quizzes" && m === "GET") {
     if (!user) return err(401, "login_required");
-    const r = await env.DB.prepare("SELECT id, category, data, created_at FROM quizzes WHERE user_id = ? ORDER BY created_at DESC LIMIT 100").bind(user.id).all();
-    return json({ quizzes: r.results.map((x) => ({ id: x.id, at: x.created_at, ...JSON.parse(x.data) })) });
+    // Every quiz is shared with everyone; only its creator can edit or delete it.
+    const r = await env.DB.prepare("SELECT q.id, q.user_id, q.data, q.created_at, u.username FROM quizzes q JOIN users u ON u.id = q.user_id ORDER BY q.created_at DESC LIMIT 500").all();
+    return json({ quizzes: r.results.map((x) => ({ ...JSON.parse(x.data), id: x.id, at: x.created_at, by: x.username, mine: x.user_id === user.id })) });
   }
   const del = p.match(/^\/api\/quizzes\/([A-Za-z0-9-]{8,64})$/);
   const imgs = p.match(/^\/api\/quizzes\/([A-Za-z0-9-]{8,64})\/images$/);
   if (imgs && m === "PUT") {
     if (!user) return err(401, "login_required");
     const b = await readJson(req);
-    const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ? AND user_id = ?").bind(imgs[1], user.id).first();
+    // Anyone may fill in missing Wikimedia photos (never replace one), since quizzes are shared.
+    if (!(await limit(env, "fill:" + user.id, 500, 86400e3))) return err(429, "rate_limited");
+    const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ?").bind(imgs[1]).first();
     if (!row) return err(404, "quiz_not_found");
     const quiz = JSON.parse(row.data);
     for (const it of Array.isArray(b.imgs) ? b.imgs.slice(0, 30) : []) {
       const i = it?.i | 0, img = cleanImg(it);
       if (img && quiz.qs[i] && !quiz.qs[i].img) quiz.qs[i].img = img;
     }
-    await env.DB.prepare("UPDATE quizzes SET data = ? WHERE id = ? AND user_id = ?").bind(JSON.stringify(quiz), imgs[1], user.id).run();
-    return json({ quiz: { id: imgs[1], ...quiz } });
+    await env.DB.prepare("UPDATE quizzes SET data = ? WHERE id = ?").bind(JSON.stringify(quiz), imgs[1]).run();
+    return json({ quiz: { ...quiz, id: imgs[1] } });
   }
   // Edit a quiz: only its creator, and only with their own uploads or Wikimedia Commons photos.
   if (del && m === "PUT") {
@@ -317,6 +320,7 @@ async function api(req, env, url) {
   if (del && m === "DELETE") {
     if (!user) return err(401, "login_required");
     const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ? AND user_id = ?").bind(del[1], user.id).first();
+    if (!row) return err(404, "quiz_not_found");
     const ids = row ? [...new Set([...row.data.matchAll(/\/api\/img\/([0-9a-f-]{36})/g)].map((x) => x[1]))] : [];
     const st = [env.DB.prepare("DELETE FROM quizzes WHERE id = ? AND user_id = ?").bind(del[1], user.id)];
     if (ids.length) st.push(env.DB.prepare(`DELETE FROM images WHERE user_id = ? AND id IN (${ids.map(() => "?").join(",")})`).bind(user.id, ...ids));
@@ -381,7 +385,7 @@ async function api(req, env, url) {
     if (!(await limit(env, "room:" + user.id, 30, 3600e3))) return err(429, "rate_limited");
     const b = await readJson(req);
     const qid = String(b.quizId || "");
-    const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ? AND user_id = ?").bind(qid, user.id).first();
+    const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ?").bind(qid).first();
     if (!row) return err(404, "quiz_not_found");
     const quizData = JSON.parse(row.data);
     const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
