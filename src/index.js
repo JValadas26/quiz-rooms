@@ -110,7 +110,8 @@ const QuizSchema = z.object({
 const LEVEL = ["easy (general public, well-known facts)", "medium (needs some knowledge of the topic)", "hard (for enthusiasts, specific but well-documented facts)"];
 
 function cleanQuiz(raw) {
-  const s = (o, n = 220) => ({ en: String(o?.en || "").trim().slice(0, n), pt: String(o?.pt || o?.en || "").trim().slice(0, n) });
+  const txt = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+  const s = (o, n = 220) => ({ en: txt(o?.en, n), pt: txt(o?.pt || o?.en, n) });
   const qs = [];
   for (const q of raw.questions || []) {
     const a = (q.a || []).map((x) => s(x, 80));
@@ -137,6 +138,15 @@ Rules:
 - "s" is a list of 3 short English search phrases (2-4 words each) for a real photograph that sets the scene WITHOUT showing, naming or hinting at the correct answer or any of the options. Go from specific to broad, and make the last one a very common subject that surely has photos (for "Which planet is largest?": "observatory telescope night", "night sky stars", "telescope"; never "Jupiter").
 - "category" is the one category that fits the topic best.
 Return exactly ${n} questions.`;
+}
+
+/* Reads a quiz out of text pasted from any AI chat (code fences and surrounding text allowed).
+   Only the known text fields survive cleanQuiz: links, HTML-looking fields and anything else are dropped. */
+function parsePasted(raw) {
+  const t = String(raw || "");
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try { return cleanQuiz(JSON.parse(t.slice(a, b + 1))); } catch { return null; }
 }
 
 async function writeQuiz(env, topic, n, diff) {
@@ -265,16 +275,24 @@ async function api(req, env, url) {
 
   if (p === "/api/quizzes" && m === "POST") {
     if (!user) return err(401, "login_required");
-    const b = await readJson(req);
+    const b = await readJson(req, 150000);
     const topic = String(b.topic || "").trim().slice(0, 120);
     const n = Math.max(3, Math.min(30, b.n | 0 || 10));
     const diff = Math.max(0, Math.min(2, b.diff | 0));
     if (!topic) return err(400, "bad_topic");
-    if (env.MOCK_AI !== "1" && !env.ANTHROPIC_API_KEY) return err(503, "ai_not_configured");
-    if (!(await limit(env, "gen:" + user.id, 20, 86400e3))) return err(429, "rate_limited");
     let quiz;
-    try { quiz = await writeQuiz(env, topic, n, diff); } catch (e) { console.error("generation failed", e?.message); return err(502, "generation_failed"); }
-    if (quiz.qs.length < 2) return err(502, "generation_failed");
+    if (typeof b.raw === "string" || (b.quiz && typeof b.quiz === "object")) {
+      // Written by the person: pasted from their own AI chat, or made in the manual editor.
+      if (!(await limit(env, "imp:" + user.id, 100, 86400e3))) return err(429, "rate_limited");
+      quiz = typeof b.raw === "string" ? parsePasted(b.raw) : (() => { try { return cleanQuiz(b.quiz); } catch { return null; } })();
+      if (!quiz || quiz.qs.length < 1) return err(400, "bad_paste");
+      quiz.qs = quiz.qs.slice(0, 30);
+    } else {
+      if (env.MOCK_AI !== "1" && !env.ANTHROPIC_API_KEY) return err(503, "ai_not_configured");
+      if (!(await limit(env, "gen:" + user.id, 20, 86400e3))) return err(429, "rate_limited");
+      try { quiz = await writeQuiz(env, topic, n, diff); } catch (e) { console.error("generation failed", e?.message); return err(502, "generation_failed"); }
+      if (quiz.qs.length < 2) return err(502, "generation_failed");
+    }
     quiz.topic = topic; quiz.diff = diff;
     const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO quizzes (id, user_id, category, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, user.id, quiz.cat, JSON.stringify(quiz), now()).run();

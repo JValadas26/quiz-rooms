@@ -47,6 +47,25 @@
   </div>
 </section>
 
+<section id="sNew">
+  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="myOwn"></h2></div>
+  <div class="ways">
+    <button class="way" id="wAI"><span class="wi"><span data-ic="spark"></span></span><b data-t="withAI"></b></button>
+    <button class="way" id="wMan"><span class="wi"><span data-ic="topic"></span></span><b data-t="manual"></b></button>
+  </div>
+</section>
+
+<section id="sEdit">
+  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="manual"></h2></div>
+  <div class="card">
+    <input class="txt" id="eTitle" maxlength="100" autocomplete="off">
+    <div class="chips ecats" id="eCats"></div>
+  </div>
+  <div class="eqs" id="eQs"></div>
+  <div class="row" style="margin-top:14px;gap:12px"><button class="big alt" id="eAdd" type="button"></button><button class="big" id="eSave" type="button" style="flex:1"></button></div>
+  <p class="note err" id="eErr" role="alert"></p>
+</section>
+
 <section id="sCreate">
   <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="newQuiz"></h2></div>
   <div class="grid2">
@@ -65,6 +84,11 @@
     </div>
   </div>
   <div class="row" style="margin-top:26px"><button class="big" id="doGen"></button></div>
+  <div class="card paste" id="cAI" hidden>
+    <div class="cstep"><span class="num">1</span><button class="big" id="cPrompt" type="button"></button></div>
+    <div class="cstep"><span class="num">2</span><textarea class="txt" id="cPaste" rows="4" spellcheck="false"></textarea></div>
+    <div class="row" style="gap:12px"><label class="big alt" id="cFileL"><input type="file" id="cFile" accept=".json,.txt,application/json,text/plain" hidden><span></span></label><button class="big" id="cImport" type="button" style="flex:1"></button></div>
+  </div>
   <p class="note err" id="genErr"></p>
 </section>
 
@@ -154,7 +178,8 @@
 <section id="sEnd"><div class="title2" style="justify-content:center"><h2 id="eTitle"></h2></div><div class="podium" id="ePod"></div><div class="lb" id="eList"></div><div class="hostbar" id="eHost" style="justify-content:center"></div></section>
 
 <section id="sHist">
-  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="history"></h2></div>
+  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="myQuizzes"></h2></div>
+  <button class="big newq" id="hNew"></button>
   <div class="hcats" id="hCats"></div>
   <div class="hlist" id="hList"></div>
 </section>

@@ -36,7 +36,9 @@ npm run deploy
 
 ## Adding a quiz to an account
 
-Without `ANTHROPIC_API_KEY`, the site doesn't write quizzes itself and "Create room" opens the person's saved quizzes. Quizzes can be written elsewhere (for example by Claude in a chat) and added with:
+"Create room" opens the person's quizzes with **Create your own quiz** on top: *With AI* (the site writes quizzes itself when `ANTHROPIC_API_KEY` is set; otherwise it copies a ready prompt for any AI chat, and the answer is pasted back or uploaded as a file) or *Manually* (an editor). Pasted quizzes are strictly validated: only the known text fields are kept, links and unknown fields are dropped, and all text is shown as plain text.
+
+Quizzes can also be added to an account from the command line:
 
 ```
 node scripts/add-quiz.mjs <username> quiz.json          # live site
