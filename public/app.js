@@ -11,7 +11,7 @@ const L=o=>o&&typeof o==='object'?String(o[lang]||o.en||''):String(o??'');
 
 /* ---------- icons (fixed markup) ---------- */
 const P={
- plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',replay:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M10 9l5 3-5 3z"/>',minus:'<path d="M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
  snd:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>',
  door:'<path d="M14 3h5v18h-5M10 17l5-5-5-5M15 12H3"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M19 3v4M17 5h4"/>',
@@ -128,8 +128,8 @@ function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l--
 
 
 /* ---------- extra text ---------- */
-Object.assign(T.en,{edit:'Edit quiz',another:'Another photo',noPhoto:'No other photo found',next:'Next',myQuizzes:'Quizzes',myOwn:'Create your own quiz',withAI:'With AI',manual:'Manually',prompt:'Prompt',pastePh:'Paste your AI’s answer here',file:'File',promptCopied:'Prompt copied: paste it in your AI',qTitle:'Quiz title',qPh:'Question',aPh:'Answer',e_bad_image:'That image could not be used. Try a JPEG or PNG photo.',e_incomplete:'Fill in the title, each question and its 4 answers, and tap the right answer.',e_bad_paste:'Could not find a quiz in that text. Paste the AI’s whole answer.',e_ai_not_configured:'Quiz writing is not set up on the server yet (missing API key).',custom:'Make your character',login:'Log in',register:'Create account',user:'Username',pass:'Password',regHint:'3–20 letters, numbers or _. Password at least 8 characters.',guestNote:'Playing as a guest. Create an account to keep your stats.',logout:'Log out',top:'Top players',games:'Games',wins:'Wins',acc:'Accuracy',points:'Points',best:'Best game',needLogin:'Log in to create quizzes.',e_bad_username:'Use 3–20 letters, numbers or _.',e_bad_password:'Password must have at least 8 characters.',e_username_taken:'That username is taken.',e_bad_credentials:'Wrong username or password.',e_rate_limited:'Too many attempts. Wait a few minutes.',e_generation_failed:'Could not create the quiz. Try again.',e_network:'Connection problem. Try again.',e_full:'This room is full',e_started:'This game has already started',e_kicked:'You were removed from the room',e_notfound:'Room not found — check the code',reconnect:'Reconnecting…',photo:'Photo'});
-Object.assign(T.pt,{edit:'Editar quiz',another:'Outra foto',noPhoto:'Não encontrei outra foto',next:'Seguinte',myQuizzes:'Quizzes',myOwn:'Cria o teu próprio quiz',withAI:'Com IA',manual:'Manualmente',prompt:'Prompt',pastePh:'Cola aqui a resposta da tua IA',file:'Ficheiro',promptCopied:'Prompt copiado: cola-o na tua IA',qTitle:'Título do quiz',qPh:'Pergunta',aPh:'Resposta',e_bad_image:'Não foi possível usar essa imagem. Experimenta uma foto JPEG ou PNG.',e_incomplete:'Preenche o título, cada pergunta e as 4 respostas, e toca na resposta certa.',e_bad_paste:'Não encontrei um quiz nesse texto. Cola a resposta completa da IA.',e_ai_not_configured:'A criação de quizzes ainda não está configurada no servidor (falta a chave da API).',custom:'Cria a tua personagem',login:'Iniciar sessão',register:'Criar conta',user:'Utilizador',pass:'Palavra-passe',regHint:'3–20 letras, números ou _. Palavra-passe com pelo menos 8 caracteres.',guestNote:'A jogar como convidado. Cria uma conta para guardar as tuas estatísticas.',logout:'Terminar sessão',top:'Melhores jogadores',games:'Jogos',wins:'Vitórias',acc:'Acerto',points:'Pontos',best:'Melhor jogo',needLogin:'Inicia sessão para criar quizzes.',e_bad_username:'Usa 3–20 letras, números ou _.',e_bad_password:'A palavra-passe precisa de pelo menos 8 caracteres.',e_username_taken:'Esse nome de utilizador já existe.',e_bad_credentials:'Utilizador ou palavra-passe errados.',e_rate_limited:'Demasiadas tentativas. Espera uns minutos.',e_generation_failed:'Não foi possível criar o quiz. Tenta outra vez.',e_network:'Problema de ligação. Tenta outra vez.',e_full:'Esta sala está cheia',e_started:'Este jogo já começou',e_kicked:'Foste removido da sala',e_notfound:'Sala não encontrada — verifica o código',reconnect:'A ligar de novo…',photo:'Foto'});
+Object.assign(T.en,{e_busy:'The music search is busy. Try again in a moment.',musicQuiz:'Music quiz',musAI:'Music quiz with AI',musMan:'Music quiz · manual',songPh:'Search a song or artist',titlePh:'Quiz title',e_few_songs:'Add at least 3 songs. Songs that could not be found were left out.',e_music_unavailable:'These songs are not available right now. Try again later.',clipLab:'Seconds of music',edit:'Edit quiz',another:'Another photo',noPhoto:'No other photo found',next:'Next',myQuizzes:'Quizzes',myOwn:'Create your own quiz',withAI:'With AI',manual:'Manually',prompt:'Prompt',pastePh:'Paste your AI’s answer here',file:'File',promptCopied:'Prompt copied: paste it in your AI',qTitle:'Quiz title',qPh:'Question',aPh:'Answer',e_bad_image:'That image could not be used. Try a JPEG or PNG photo.',e_incomplete:'Fill in the title, each question and its 4 answers, and tap the right answer.',e_bad_paste:'Could not find a quiz in that text. Paste the AI’s whole answer.',e_ai_not_configured:'Quiz writing is not set up on the server yet (missing API key).',custom:'Make your character',login:'Log in',register:'Create account',user:'Username',pass:'Password',regHint:'3–20 letters, numbers or _. Password at least 8 characters.',guestNote:'Playing as a guest. Create an account to keep your stats.',logout:'Log out',top:'Top players',games:'Games',wins:'Wins',acc:'Accuracy',points:'Points',best:'Best game',needLogin:'Log in to create quizzes.',e_bad_username:'Use 3–20 letters, numbers or _.',e_bad_password:'Password must have at least 8 characters.',e_username_taken:'That username is taken.',e_bad_credentials:'Wrong username or password.',e_rate_limited:'Too many attempts. Wait a few minutes.',e_generation_failed:'Could not create the quiz. Try again.',e_network:'Connection problem. Try again.',e_full:'This room is full',e_started:'This game has already started',e_kicked:'You were removed from the room',e_notfound:'Room not found — check the code',reconnect:'Reconnecting…',photo:'Photo'});
+Object.assign(T.pt,{e_busy:'A pesquisa de música está ocupada. Tenta daqui a pouco.',musicQuiz:'Quiz musical',musAI:'Quiz musical com IA',musMan:'Quiz musical · manual',songPh:'Procura uma música ou artista',titlePh:'Título do quiz',e_few_songs:'Junta pelo menos 3 músicas. As músicas que não foram encontradas ficaram de fora.',e_music_unavailable:'Estas músicas não estão disponíveis agora. Tenta mais tarde.',clipLab:'Segundos de música',edit:'Editar quiz',another:'Outra foto',noPhoto:'Não encontrei outra foto',next:'Seguinte',myQuizzes:'Quizzes',myOwn:'Cria o teu próprio quiz',withAI:'Com IA',manual:'Manualmente',prompt:'Prompt',pastePh:'Cola aqui a resposta da tua IA',file:'Ficheiro',promptCopied:'Prompt copiado: cola-o na tua IA',qTitle:'Título do quiz',qPh:'Pergunta',aPh:'Resposta',e_bad_image:'Não foi possível usar essa imagem. Experimenta uma foto JPEG ou PNG.',e_incomplete:'Preenche o título, cada pergunta e as 4 respostas, e toca na resposta certa.',e_bad_paste:'Não encontrei um quiz nesse texto. Cola a resposta completa da IA.',e_ai_not_configured:'A criação de quizzes ainda não está configurada no servidor (falta a chave da API).',custom:'Cria a tua personagem',login:'Iniciar sessão',register:'Criar conta',user:'Utilizador',pass:'Palavra-passe',regHint:'3–20 letras, números ou _. Palavra-passe com pelo menos 8 caracteres.',guestNote:'A jogar como convidado. Cria uma conta para guardar as tuas estatísticas.',logout:'Terminar sessão',top:'Melhores jogadores',games:'Jogos',wins:'Vitórias',acc:'Acerto',points:'Pontos',best:'Melhor jogo',needLogin:'Inicia sessão para criar quizzes.',e_bad_username:'Usa 3–20 letras, números ou _.',e_bad_password:'A palavra-passe precisa de pelo menos 8 caracteres.',e_username_taken:'Esse nome de utilizador já existe.',e_bad_credentials:'Utilizador ou palavra-passe errados.',e_rate_limited:'Demasiadas tentativas. Espera uns minutos.',e_generation_failed:'Não foi possível criar o quiz. Tenta outra vez.',e_network:'Problema de ligação. Tenta outra vez.',e_full:'Esta sala está cheia',e_started:'Este jogo já começou',e_kicked:'Foste removido da sala',e_notfound:'Sala não encontrada — verifica o código',reconnect:'A ligar de novo…',photo:'Foto'});
 for(const k of ['writing','checking','welcome'])delete T.en[k];
 T.en.writing='Claude is writing your quiz';T.pt.writing='O Claude está a escrever o teu quiz';
 T.en.loadSub='Finding photos that do not give the answers away';T.pt.loadSub='A procurar fotos que não revelam as respostas';
@@ -197,7 +197,7 @@ function paintStatic(){
  const lab=(id,icn,k)=>{$(id).innerHTML=ic(icn)+'<span></span>';$(id).lastChild.textContent=t(k)};
  lab('goCreate','plus','create');lab('goJoin','door','join');lab('doGen','spark','gen');lab('lStart','play','start');lab('pGo','play','enter');
  document.querySelectorAll('[data-goauth]').forEach(b=>{b.innerHTML=ic('user')+'<span></span>';b.lastChild.textContent=t('register')});
- $('cTopic').placeholder=t('topicPh');$('pName').placeholder=t('namePh');
+ $('cTopic').placeholder=t('topicPh');$('muQ').placeholder=t('songPh');$('muTitle').placeholder=t('titlePh');lab('muSave','play','start');$('pName').placeholder=t('namePh');
  $('bLang').textContent=lang.toUpperCase();
  $('bSnd').innerHTML=ic(snd?'snd':'mute');
  $('nMinus').innerHTML=ic('minus');$('nPlus').innerHTML=ic('plus');$('lCopy').innerHTML=ic('copy');
@@ -220,14 +220,20 @@ function paintDiff(){const d=$('cDiff');d.innerHTML='';DIFFS.forEach((n,i)=>{con
 $('bLang').onclick=()=>{lang=lang==='en'?'pt':'en';try{localStorage.setItem('qz.lang',lang)}catch(e){}SFX.click();paintStatic();if(S)render(S,true);if(curSec==='sHist')renderHist()};
 $('bSnd').onclick=()=>{snd=!snd;try{localStorage.setItem('qz.snd',snd?'1':'0')}catch(e){}$('bSnd').innerHTML=ic(snd?'snd':'mute');if(!snd)musicOn(false);SFX.click()};
 $('home').onclick=()=>{leave();show('sHome',false);hist.length=0};
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{SFX.click();if(['sLobby','sWait'].includes(curSec))leave();show(hist.pop()||'sHome',false)});
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{SFX.click();stopAud();if(['sLobby','sWait'].includes(curSec))leave();show(hist.pop()||'sHome',false)});
 // "Create room" opens the person's quizzes, with "create your own" (with AI or by hand) on top.
 const openMine=()=>{loadHist().then(renderHist);renderHist();show('sHist')};
 $('goCreate').onclick=()=>{SFX.click();if(!ME){openAuth('login',openMine);toast(t('needLogin'));return}openMine()};
 $('hNew').onclick=()=>{SFX.click();show('sNew')};
-$('wAI').onclick=()=>{SFX.click();$('genErr').textContent='';paintGenBtn();show('sCreate');setTimeout(()=>$('cTopic').focus(),50)};
+$('wAI').onclick=()=>{SFX.click();setMode('quiz');$('genErr').textContent='';paintGenBtn();show('sCreate');setTimeout(()=>$('cTopic').focus(),50)};
 // Step 1 is the page (topic, questions, difficulty). Without AI on the server, step 2 is a pop-up: copy the prompt, paste the AI's answer.
-function paintGenBtn(){$('doGen').innerHTML=ic(AI?'spark':'next')+'<span></span>';$('doGen').lastChild.textContent=AI?t('gen'):t('next')}
+function paintGenBtn(){const ai=AI&&MODE!=='music';$('doGen').innerHTML=ic(ai?'spark':'next')+'<span></span>';$('doGen').lastChild.textContent=ai?t('gen'):t('next')}
+/* MODE 'music': the same two steps (topic, then prompt + paste) make a guess-the-song quiz. */
+let MODE='quiz';
+function setMode(md){MODE=md;$('cHead').dataset.t=md==='music'?'musicQuiz':'newQuiz';$('cHead').textContent=t($('cHead').dataset.t);if(md==='music'){nq=clamp(nq,3,10);$('nVal').textContent=nq}}
+$('hMusB').onclick=()=>{SFX.click();$('hMus').classList.toggle('open')};
+$('mAI').onclick=()=>{SFX.click();$('hMus').classList.remove('open');setMode('music');$('genErr').textContent='';paintGenBtn();show('sCreate');setTimeout(()=>$('cTopic').focus(),50)};
+$('mMan').onclick=()=>{SFX.click();$('hMus').classList.remove('open');openMusEd()};
 function openAiModal(topic){$('mTopic').textContent=topic;$('mMeta').textContent=`${nq} · ${DIFFS[diff][lang==='pt'?1:0]}`;$('cPaste').value='';$('mErr').textContent='';$('cAI').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('cPrompt').focus(),50)}
 function closeAiModal(){$('cAI').hidden=true;document.body.style.overflow=''}
 $('mClose').onclick=()=>{SFX.click();closeAiModal()};
@@ -235,7 +241,7 @@ $('cAI').addEventListener('click',e=>{if(e.target===$('cAI'))closeAiModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cAI').hidden)closeAiModal()});
 $('wMan').onclick=()=>{SFX.click();openEditor()};
 $('nMinus').onclick=()=>{nq=clamp(nq-1,3,30);$('nVal').textContent=nq;SFX.click()};
-$('nPlus').onclick=()=>{nq=clamp(nq+1,3,30);$('nVal').textContent=nq;SFX.click()};
+$('nPlus').onclick=()=>{nq=clamp(nq+1,3,MODE==='music'?10:30);$('nVal').textContent=nq;SFX.click()};
 $('jCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
 $('jCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('goJoin').click()});
 $('cTopic').addEventListener('keydown',e=>{if(e.key==='Enter')$('doGen').click()});
@@ -264,13 +270,30 @@ Rules:
 
 Reply with ONE code block that contains only this JSON, filled in (no file, no zip, nothing before or after):
 {"title":{"en":"…","pt":"…"},"category":"…","questions":[{"q":{"en":"…","pt":"…"},"a":[{"en":"…","pt":"…"},{"en":"…","pt":"…"},{"en":"…","pt":"…"},{"en":"…","pt":"…"}],"c":0,"f":{"en":"…","pt":"…"},"s":["…","…","…"]}]}`}
+const MLEVELS=['easy: huge hits almost everyone knows','medium: well-known songs, not only the biggest hits','hard: for real fans, album tracks and less obvious songs'];
+function musicPrompt(topic){return `Make a "guess the song" music quiz. Players hear a few seconds of each song and pick its title from 4 options.
+
+Theme: ${JSON.stringify(topic)}
+Number of songs: ${nq}
+Difficulty: ${MLEVELS[diff]}
+
+Rules:
+- Only REAL songs that were officially released and are on streaming services. Never invent a song or an artist. If you are not sure a song exists with exactly that title by that artist, leave it out.
+- Write the artist name and the song title exactly as they appear on streaming services (original studio version, no "live", "remix" or "remaster").
+- For each song give 3 wrong options: other real songs by DIFFERENT artists, from the same genre and era, that sound similar, so the answer is not obvious.
+- Do not repeat songs.
+- Give the quiz title in English ("en") and European Portuguese ("pt").
+- Plain text only: no links, no HTML, no markdown.
+
+Reply with ONE code block that contains only this JSON, filled in (nothing before or after):
+{"title":{"en":"…","pt":"…"},"songs":[{"artist":"…","title":"…","wrong":[{"artist":"…","title":"…"},{"artist":"…","title":"…"},{"artist":"…","title":"…"}]}]}`}
 async function copyText(x){try{await navigator.clipboard.writeText(x);return true}catch(e){const ta=el('textarea');ta.value=x;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
-$('cPrompt').onclick=async()=>{const topic=$('cTopic').value.trim();if(!topic){$('cTopic').focus();SFX.bad();return}if(await copyText(aiPrompt(topic))){SFX.ok();toast(t('promptCopied'))}else toast(t('e_network'))};
+$('cPrompt').onclick=async()=>{const topic=$('cTopic').value.trim();if(!topic){$('cTopic').focus();SFX.bad();return}if(await copyText(MODE==='music'?musicPrompt(topic):aiPrompt(topic))){SFX.ok();toast(t('promptCopied'))}else toast(t('e_network'))};
 $('cFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>150000){$('mErr').textContent=t('e_bad_paste');return}$('cPaste').value=await f.text()};
 $('cImport').onclick=async()=>{
  const raw=$('cPaste').value.trim();if(!raw){$('cPaste').focus();SFX.bad();return}
  $('cImport').disabled=true;$('mErr').textContent='';
- try{const d=await api('/api/quizzes',{method:'POST',body:{topic:$('cTopic').value.trim()||'Quiz',n:nq,diff,raw}});H=[{...d.quiz,mine:true,by:ME&&ME.username},...H];toast(t('saved'));SFX.ok();closeAiModal();await hostRoom(d.quiz.id)}
+ try{const d=await api(MODE==='music'?'/api/quizzes/music':'/api/quizzes',{method:'POST',body:{topic:$('cTopic').value.trim()||'Quiz',n:nq,diff,raw}});H=[{...d.quiz,mine:true,by:ME&&ME.username},...H];toast(t('saved'));SFX.ok();closeAiModal();await hostRoom(d.quiz.id)}
  catch(e){$('mErr').textContent=errText(e);SFX.bad()}
  finally{$('cImport').disabled=false}
 };
@@ -344,7 +367,7 @@ async function saveEdit(title,used){
 
 $('doGen').onclick=async()=>{
  const topic=$('cTopic').value.trim();if(!topic){$('cTopic').focus();SFX.bad();return}
- if(!AI){SFX.click();openAiModal(topic);return}
+ if(!AI||MODE==='music'){SFX.click();openAiModal(topic);return}
  SFX.go();$('loadTxt').textContent=t('writing');$('loadSub').textContent=t('loadSub');show('sLoad');
  try{const d=await api('/api/quizzes',{method:'POST',body:{topic,n:nq,diff}});H=[{...d.quiz,mine:true,by:ME&&ME.username},...H];toast(t('saved'));await hostRoom(d.quiz.id)}
  catch(e){show('sCreate',false);$('genErr').textContent=errText(e);SFX.bad()}
@@ -380,13 +403,40 @@ function renderHist(){
    const tools=el('div','ctools');
    const ed=el('button');ed.type='button';ed.innerHTML=ic('topic');ed.setAttribute('aria-label',t('edit'));ed.title=t('edit');ed.onclick=()=>{SFX.click();editQuiz(q)};
    const d=el('button');d.type='button';d.innerHTML=ic('trash');d.setAttribute('aria-label','Delete');d.onclick=async()=>{try{await api('/api/quizzes/'+q.id,{method:'DELETE'});H=H.filter(x=>x.id!==q.id);toast(t('deleted'));renderHist()}catch(e){toast(errText(e))}};
-   tools.append(ed,d);card.append(cv,info,tools);row.append(card)});
+   if(q.kind==='music')tools.append(d);else tools.append(ed,d);card.append(cv,info,tools);row.append(card)});
   sec.append(hd,row);l.append(sec)});
  coverSoon();
 }
 /* Quizzes made with AI get their photos (and so a cover) in the background. */
 const coverTried=new Set();let coverBusy=false;
 async function coverSoon(){if(coverBusy)return;const q=H.find(x=>!x.manual&&!coverTried.has(x.id)&&!coverOf(x));if(!q)return;coverBusy=true;coverTried.add(q.id);try{await fillPhotos(q)}catch(e){}coverBusy=false;if(curSec==='sHist')renderHist()}
+
+/* ---------- music: one shared player for previews and game clips ---------- */
+const AUD=new Audio();AUD.preload='auto';let audT=0,audBtn=null;
+const okPv=u=>typeof u==='string'&&/^https:\/\/[a-z0-9-]+\.dzcdn\.net\//.test(u);
+function stopAud(){clearTimeout(audT);try{AUD.pause()}catch(e){}if(audBtn){audBtn.innerHTML=ic('play');audBtn=null}document.querySelectorAll('.disc.on').forEach(d=>d.classList.remove('on'))}
+function playClip(url,secs,onEnd){stopAud();if(!okPv(url))return;musicOn(false);if(AUD.src!==url)AUD.src=url;try{AUD.currentTime=0}catch(e){}
+ const p=AUD.play();if(p&&p.catch)p.catch(()=>{onEnd&&onEnd(false)});audT=setTimeout(()=>{stopAud();onEnd&&onEnd(true)},secs*1000)}
+// Phones only allow sound after a tap: the first tap anywhere unlocks the player.
+document.addEventListener('pointerdown',()=>{if(AUD.dataset.ok)return;AUD.dataset.ok='1';AUD.muted=true;const p=AUD.play();if(p&&p.catch)p.catch(()=>{});setTimeout(()=>{try{AUD.pause()}catch(e){}AUD.muted=false},50)},{once:false,passive:true});
+
+/* ---------- music quiz, manually: search real songs on Deezer and pick them ---------- */
+let MU=null,muSeq=0,muT=0;
+function openMusEd(){MU={songs:[]};$('muTitle').value='';$('muQ').value='';$('muRes').innerHTML='';$('muErr').textContent='';paintMus();show('sMus');setTimeout(()=>$('muTitle').focus(),50)}
+function songRow(tr,cls){const r=el('div','song'+(cls?' '+cls:''));const im=new Image();im.alt='';im.referrerPolicy='no-referrer';if(tr.cover)im.src=tr.cover;r.append(im);
+ const st=el('div','st');st.append(el('b',null,tr.title),el('small',null,tr.artist));r.append(st);
+ const pb=el('button');pb.type='button';pb.innerHTML=ic('play');pb.setAttribute('aria-label','Play');pb.onclick=()=>{if(audBtn===pb){stopAud();return}playClip(tr.pv,30);audBtn=pb;pb.innerHTML=ic('x')};r.append(pb);return r}
+function paintMus(){const l=$('muList');l.innerHTML='';
+ MU.songs.forEach((tr,i)=>{const r=songRow(tr,'picked');r.prepend(el('span','n',String(i+1)));const x=el('button');x.type='button';x.innerHTML=ic('trash');x.setAttribute('aria-label','Remove');x.onclick=()=>{MU.songs.splice(i,1);SFX.click();paintMus()};r.append(x);l.append(r)});
+ $('muSave').disabled=MU.songs.length<3}
+$('muQ').addEventListener('input',()=>{clearTimeout(muT);const q=$('muQ').value.trim();if(!q){$('muRes').innerHTML='';return}muT=setTimeout(()=>muSearch(q),350)});
+async function muSearch(q){const my=++muSeq;let d;try{d=await api('/api/music/search?q='+encodeURIComponent(q))}catch(e){toast(errText(e));return}if(my!==muSeq)return;if(d.busy){toast(t('e_busy'))}
+ const w=$('muRes');w.innerHTML='';(d.tracks||[]).slice(0,8).forEach(tr=>{const r=songRow(tr);const a=el('button','add');a.type='button';const has=MU.songs.some(x=>x.id===tr.id);a.innerHTML=ic(has?'check':'plus');a.setAttribute('aria-label','Add');
+  a.onclick=()=>{if(MU.songs.some(x=>x.id===tr.id)||MU.songs.length>=10){SFX.bad();return}MU.songs.push(tr);a.innerHTML=ic('check');SFX.ok();paintMus()};r.append(a);w.append(r)})}
+$('muSave').onclick=async()=>{if(MU.songs.length<3){$('muErr').textContent=t('e_few_songs');SFX.bad();return}
+ const title=$('muTitle').value.trim()||MU.songs[0].artist;stopAud();$('muSave').disabled=true;$('muErr').textContent='';
+ try{const d=await api('/api/quizzes/music',{method:'POST',body:{title,songs:MU.songs.map(x=>({id:x.id}))}});H=[{...d.quiz,mine:true,by:ME&&ME.username},...H];toast(t('saved'));SFX.ok();await hostRoom(d.quiz.id)}
+ catch(e){$('muErr').textContent=errText(e);SFX.bad()}finally{$('muSave').disabled=MU.songs.length<3}};
 
 /* ---------- room connection ---------- */
 let ws=null,S=null,pendingJoin=null,wantOpen=false,retry=0,lastKey='',tickT=0,myPid=null;
@@ -436,7 +486,7 @@ async function fillPhotos(q){
 }
 async function hostRoom(quizId){
  const q=H.find(x=>x.id===quizId);
- if(q&&q.qs.some(x=>!x.img)){$('loadTxt').textContent=t('images');$('loadSub').textContent='';show('sLoad');await fillPhotos(q)}
+ if(q&&q.kind!=='music'&&q.qs.some(x=>!x.img)){$('loadTxt').textContent=t('images');$('loadSub').textContent='';show('sLoad');await fillPhotos(q)}
  try{const d=await api('/api/rooms',{method:'POST',body:{quizId}});connect(d.code)}catch(e){toast(errText(e));show('sHome',false)}
 }
 $('goJoin').onclick=()=>{
@@ -468,20 +518,20 @@ function open(code){
   if(!S){wantOpen=false;$('wNote').textContent=t('e_notfound');return}
   toast(t('reconnect'));setTimeout(()=>{if(wantOpen)open(code)},Math.min(8000,500*2**retry++))};
 }
-function leave(){wantOpen=false;musicOn(false);clearInterval(tickT);if(ws){try{ws.close()}catch(e){}ws=null}S=null;lastKey='';myPid=null}
+function leave(){wantOpen=false;musicOn(false);stopAud();clearInterval(tickT);if(ws){try{ws.close()}catch(e){}ws=null}S=null;lastKey='';myPid=null}
 const sendWs=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
 
 /* ---------- lobby (host) ---------- */
-const SETS=[['users','max','step',[2,50,1]],['clock','timer','chips',[0,10,20,30,60]],['star','pts','chips',[0,1,2]],['bolt','speed','tog'],['shuffle','shuf','tog'],['trophy','lb','tog'],['auto','auto','tog'],['hostp','hostPlay','tog'],['img','img','tog'],['tv','big','tog']];
-const SETN={max:['Max players','Máximo de jogadores'],timer:['Time per question','Tempo por pergunta'],pts:['Points','Pontos'],speed:['Speed bonus','Bónus de rapidez'],shuf:['Shuffle questions and answers','Baralhar perguntas e respostas'],lb:['Leaderboard between questions','Classificação entre perguntas'],auto:['Auto advance','Avançar sozinho'],hostPlay:['Host also plays','O anfitrião também joga'],big:['Questions only on the host screen','Perguntas só no ecrã do anfitrião'],img:['Photos','Fotos']};
+const SETS=[['users','max','step',[2,50,1]],['clock','timer','chips',[0,10,20,30,60]],['star','pts','chips',[0,1,2]],['bolt','speed','tog'],['shuffle','shuf','tog'],['trophy','lb','tog'],['auto','auto','tog'],['hostp','hostPlay','tog'],['img','img','tog'],['tv','big','tog'],['note','clip','chips',[1,3,5]]];
+const SETN={max:['Max players','Máximo de jogadores'],timer:['Time per question','Tempo por pergunta'],pts:['Points','Pontos'],speed:['Speed bonus','Bónus de rapidez'],shuf:['Shuffle questions and answers','Baralhar perguntas e respostas'],lb:['Leaderboard between questions','Classificação entre perguntas'],auto:['Auto advance','Avançar sozinho'],hostPlay:['Host also plays','O anfitrião também joga'],big:['Questions only on the host screen','Perguntas só no ecrã do anfitrião'],img:['Photos','Fotos'],clip:['Seconds of music','Segundos de música']};
 function setChange(k,v){const s={...S.set,[k]:v};sendWs({t:'settings',set:s});SFX.click()}
 function paintSets(){
  const w=$('lSets');w.innerHTML='';const SET=S.set;
- SETS.forEach(([icn,k,type,opt])=>{
+ SETS.filter(([,k])=>S.kind==='music'?k!=='img':k!=='clip').forEach(([icn,k,type,opt])=>{
   const r=el('div','set');const lab=SETN[k][lang==='pt'?1:0];r.innerHTML=ic(icn);r.append(el('span',null,lab));let ctl;
   if(type==='tog'){ctl=el('button','tog'+(SET[k]?' on':''));ctl.setAttribute('role','switch');ctl.setAttribute('aria-checked',String(!!SET[k]));ctl.setAttribute('aria-label',lab);ctl.onclick=()=>setChange(k,!SET[k])}
   else if(type==='step'){ctl=el('div','stepS');const m=el('button','ib');m.innerHTML=ic('minus');m.setAttribute('aria-label',lab+' −');const v=el('b',null,String(SET[k]));const p=el('button','ib');p.innerHTML=ic('plus');p.setAttribute('aria-label',lab+' +');m.onclick=()=>setChange(k,clamp(SET[k]-1,opt[0],opt[1]));p.onclick=()=>setChange(k,clamp(SET[k]+1,opt[0],opt[1]));ctl.append(m,v,p)}
-  else{ctl=el('div','chips');opt.forEach(o=>{const b=el('button','chip'+(SET[k]===o?' on':''));if(k==='timer'&&o===0)b.innerHTML=ic('inf');else if(k==='timer')b.textContent=o+t('sec');else if(o===0)b.innerHTML=ic('x');else b.innerHTML=Array.from({length:o},()=>ic('star')).join('');b.setAttribute('aria-label',k==='timer'?(o?o+' s':'No timer'):(o===0?'0':'×'+o));b.onclick=()=>setChange(k,o);ctl.append(b)})}
+  else{ctl=el('div','chips');opt.forEach(o=>{const b=el('button','chip'+(SET[k]===o?' on':''));if(k==='timer'&&o===0)b.innerHTML=ic('inf');else if(k==='timer'||k==='clip')b.textContent=o+t('sec');else if(o===0)b.innerHTML=ic('x');else b.innerHTML=Array.from({length:o},()=>ic('star')).join('');b.setAttribute('aria-label',k==='clip'?o+' s':k==='timer'?(o?o+' s':'No timer'):(o===0?'0':'×'+o));b.onclick=()=>setChange(k,o);ctl.append(b)})}
   r.append(ctl);w.append(r)});
 }
 function renderLobby(m){
@@ -506,7 +556,7 @@ function render(m,force){
   if(m.host)return renderLobby(m);
   const pl=m.players.filter(p=>!p.host);$('wCount').innerHTML=ic('users')+'<span></span>';$('wCount').lastChild.textContent=`${pl.length} / ${m.set.max}`;$('wNote').textContent=t('waitHost');if(curSec!=='sWait')show('sWait',false);return;
  }
- if(changed)musicOn(false);
+ if(changed){musicOn(false);stopAud()}
  if(m.ph==='q'){if(changed||force)renderQ(m,!changed);else updQ(m);return}
  if(!changed&&!force)return;
  if(m.ph==='rev')renderRes(m,changed);else if(m.ph==='lb')renderLB(m,changed);else if(m.ph==='end')renderEnd(m,changed);
@@ -514,6 +564,9 @@ function render(m,force){
 const plays=m=>m.players.some(p=>p.pid===m.you&&p.plays);
 function sceneFor(m){
  const box=$('qScene');box.innerHTML='';box.className='scene';
+ const mu=m.q&&m.q.mu;
+ if(mu&&okPv(mu.pv)){box.classList.add('music');const d=el('div','disc');d.innerHTML=ic('note');const rb=el('button','replay');rb.type='button';rb.innerHTML=ic('replay')+'<span></span>';rb.lastChild.textContent=(mu.clip|0)+t('sec');rb.setAttribute('aria-label','Play again');
+  const go=()=>{d.classList.add('on');playClip(mu.pv,mu.clip|0||3,()=>d.classList.remove('on'))};rb.onclick=()=>{SFX.click();go()};box.append(d,rb);setTimeout(go,350);return}
  const im=m.q&&m.q.img;if(!(im&&typeof im.url==='string'&&(im.url.startsWith('https://upload.wikimedia.org/')||/^\/api\/img\/[0-9a-f-]{36}$/.test(im.url)))){box.classList.add('none');return}
  box.classList.add('load');const i=new Image();i.alt='';i.referrerPolicy='no-referrer';i.onerror=()=>{box.className='scene none'};i.onload=()=>{box.classList.remove('load');box.innerHTML='';box.append(i);if(im.page&&String(im.page).startsWith('https://')){const a=el('a','credit',[t('photo'),im.by,im.lic].filter(Boolean).join(' · '));a.href=im.page;a.target='_blank';a.rel='noopener';box.append(a)}};i.src=im.url
 }
@@ -547,6 +600,7 @@ function renderRes(m,fresh){
  if(Array.isArray(m.dist)){const ds=el('div','dist');const mx=Math.max(1,...m.dist);m.dist.forEach((n,i)=>{const d=el('div');d.style.background=['var(--red)','var(--blu)','var(--yel)','var(--grn)'][i];d.innerHTML=shape(i);d.append(el('span',null,String(n|0)));ds.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.style.height=(24+110*(n|0)/mx)+'px'))});box.append(ds)}
  const ca=m.q.a[m.c];if(ca){const b=el('div','an c'+m.c+' ok');b.style.minWidth='min(100%,420px)';b.innerHTML=shape(m.c);b.append(el('span',null,L(ca)));box.append(b)}
  if(m.f&&L(m.f))box.append(el('p','fact',L(m.f)));
+ const mu=m.q&&m.q.mu;if(mu&&okPv(mu.pv)){if(mu.cover&&/^https:\/\/[a-z0-9-]+\.dzcdn\.net\//.test(mu.cover)){const im=new Image();im.className='rcover';im.alt='';im.referrerPolicy='no-referrer';im.src=mu.cover;box.insertBefore(im,box.firstChild)}if(fresh)setTimeout(()=>playClip(mu.pv,12),600)}
  const hb=$('rHost');hb.innerHTML='';hostNext(hb);show('sRes',false);
 }
 function ranked(m){return m.players.filter(p=>p.plays).slice().sort((a,b)=>b.score-a.score)}

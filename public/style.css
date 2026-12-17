@@ -346,3 +346,36 @@ textarea.txt:focus{border-color:var(--ink);outline:none}
 .eimg label .web{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--surf2);color:var(--ink)}
 .eimg label .web svg{width:18px;height:18px}
 .hinfo .hby{color:var(--mut);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+
+/* music quiz: note button under "create your own quiz"; hover (or tap) shows AI / manual */
+.mus{position:relative;display:flex;justify-content:center;align-items:center;gap:12px;margin:-6px 0 18px;min-height:64px}
+.musb{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#db2777;color:#fff;box-shadow:var(--sh);transition:transform .2s}
+.musb svg{width:30px;height:30px}
+.musm{display:flex;gap:10px;max-width:0;overflow:hidden;opacity:0;transition:max-width .3s,opacity .2s}
+.musm button{display:flex;align-items:center;gap:8px;white-space:nowrap;padding:14px 18px;border-radius:999px;background:var(--surf);font-size:15px;font-weight:500}
+.musm button:hover{background:var(--surf2)}
+.musm svg{width:18px;height:18px}
+.mus:hover .musm,.mus:focus-within .musm,.mus.open .musm{max-width:640px;opacity:1}
+.mus:hover .musb,.mus.open .musb{transform:rotate(-12deg) scale(1.05)}
+@media(max-width:560px){.mus{flex-direction:column}.musm{flex-direction:column;max-width:none;max-height:0}.mus:hover .musm,.mus:focus-within .musm,.mus.open .musm{max-height:200px}}
+.srch{display:flex;align-items:center;gap:10px}.srch>svg{width:22px;height:22px;color:var(--mut);flex:none}.srch .txt{flex:1}
+.mures,.mulist{display:flex;flex-direction:column;gap:8px}.mures:not(:empty){margin-top:12px}
+.song{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;background:var(--surf2)}
+.song img{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:var(--surf)}
+.song .st{flex:1;min-width:0;display:flex;flex-direction:column}.song .st b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.song .st small{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}.song button svg{width:20px;height:20px}
+.song .add{background:var(--ink);color:var(--bg)}
+.song.picked{background:var(--surf)}.song .n{width:28px;text-align:center;color:var(--mut);flex:none}
+.musfind{margin-top:12px}.mulist{margin:14px 0}
+/* music question: spinning disc + replay */
+.disc{width:min(46vw,220px);aspect-ratio:1;border-radius:50%;margin:auto;display:grid;place-items:center;color:#fff;background:radial-gradient(circle,#111 0 18%,#db2777 19% 34%,#1f2937 35% 100%);box-shadow:var(--sh)}
+.disc svg{width:34%;height:34%}
+.disc.on{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scene.music{height:auto;overflow:visible;display:flex;flex-direction:column;align-items:center;gap:14px;background:none;aspect-ratio:auto;padding:10px 0}
+.replay{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--surf);font-weight:500}.replay svg{width:18px;height:18px}
+.rcover{width:min(60vw,240px);aspect-ratio:1;border-radius:18px;object-fit:cover;box-shadow:var(--sh);animation:in .3s}
+.scene.music svg{position:static;inset:auto}
+.scene.music .disc svg{width:30%;height:30%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scene.music .replay svg{width:18px;height:18px}
+.disc{background:radial-gradient(circle,#db2777 0 26%,#111 27% 30%,#1f2937 31% 100%)}

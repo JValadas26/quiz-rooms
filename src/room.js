@@ -1,7 +1,7 @@
 // Avatars: 0-15 are presets, 16 and up encode a custom Big Smile character (8*13*8*8*8*9*8 combinations).
 const AV_MAX = 16 + 8 * 13 * 8 * 8 * 8 * 9 * 8 - 1;
 /* One live game room. The server holds the answers and the clock, so clients cannot cheat. */
-const DEF = { max: 20, timer: 20, pts: 1, speed: true, shuf: true, lb: true, auto: false, hostPlay: true, big: false, img: true };
+const DEF = { max: 20, timer: 20, pts: 1, speed: true, shuf: true, lb: true, auto: false, hostPlay: true, big: false, img: true, clip: 3 };
 const TIMERS = [0, 10, 20, 30, 60]; // 0 = no timer: the question stays until everyone answers or the host moves on
 const ROOM_TTL = 6 * 3600e3;
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -81,6 +81,7 @@ export class Room {
         pts: [0, 1, 2].includes(s.pts) ? s.pts : this.set.pts,
         // big = questions only on the host screen; phones get just the four shapes, and the host presents rather than plays
         speed: !!s.speed, shuf: !!s.shuf, lb: !!s.lb, auto: !!s.auto, big: !!s.big, img: s.img !== false, hostPlay: !s.big && !!s.hostPlay,
+        clip: [1, 3, 5].includes(s.clip) ? s.clip : this.set.clip,
       };
       return this.broadcast();
     }
@@ -220,12 +221,14 @@ export class Room {
     const qz = this.cfg.quiz;
     const v = {
       t: "state", code: this.cfg.code, ph: this.ph, qi: this.qi, n: qz.qs.length,
-      title: qz.title, cat: qz.cat, diff: qz.diff | 0, set: this.set,
+      title: qz.title, cat: qz.cat, kind: qz.kind || null, diff: qz.diff | 0, set: this.set,
       players: [...this.players.values()].sort((a, b) => a.joined - b.joined).map((p) => ({ pid: p.pid, name: p.name, av: p.av, score: p.score, host: p.isHost, on: p.conns.size > 0, plays: !p.isHost || this.set.hostPlay })),
     };
     if (this.ph === "q" || this.ph === "rev" || this.ph === "lb") {
       const q = this.q();
       v.q = { t: q.q, a: this.aOrd.map((i) => q.a[i]), img: (this.set.img !== false && q.img) || null };
+      // Music: everyone hears the clip; the album cover (which would give it away) only after the answer.
+      if (q.mu?.pv) v.q.mu = { pv: q.mu.pv, clip: this.set.clip, cover: this.ph === "q" ? null : q.mu.cover || null };
       v.left = this.endsAt ? Math.max(0, this.endsAt - Date.now()) : null;
       if (this.ph === "q") v.wait = this.playing().filter((p) => !p.ans[this.qi]).map((p) => p.pid);
       v.na = this.playing().filter((p) => p.ans[this.qi]).length;
@@ -238,7 +241,7 @@ export class Room {
   broadcast() {
     const v = this.view();
     // In host-screen mode players' phones never receive the question or answer texts.
-    const pad = this.set.big && v.q ? { ...v, q: { t: null, a: [null, null, null, null], img: null }, f: null } : v;
+    const pad = this.set.big && v.q ? { ...v, q: { t: null, a: [null, null, null, null], img: null, mu: null }, f: null } : v;
     for (const [ws, pid] of this.socks) {
       const p = this.players.get(pid);
       const mine = p && this.qi >= 0 ? p.ans[this.qi] : null;

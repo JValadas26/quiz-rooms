@@ -66,7 +66,7 @@
 </section>
 
 <section id="sCreate">
-  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="newQuiz"></h2></div>
+  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 id="cHead" data-t="newQuiz"></h2></div>
   <div class="grid2">
     <div class="card" style="grid-column:1/-1">
       <div class="lbl"><span data-ic="topic"></span><span data-t="lTopic"></span></div>
@@ -179,9 +179,30 @@
 
 <section id="sEnd"><div class="title2" style="justify-content:center"><h2 id="eTitle"></h2></div><div class="podium" id="ePod"></div><div class="lb" id="eList"></div><div class="hostbar" id="eHost" style="justify-content:center"></div></section>
 
+<section id="sMus">
+  <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="musMan"></h2></div>
+  <div class="card">
+    <input class="txt" id="muTitle" maxlength="100" autocomplete="off">
+  </div>
+  <div class="card musfind">
+    <div class="srch"><span data-ic="search"></span><input class="txt" id="muQ" maxlength="100" autocomplete="off" type="search"></div>
+    <div class="mures" id="muRes"></div>
+  </div>
+  <div class="mulist" id="muList"></div>
+  <p class="err" id="muErr" role="alert"></p>
+  <div class="row"><button class="big" id="muSave"></button></div>
+</section>
+
 <section id="sHist">
   <div class="title2"><button class="ib" data-back aria-label="Back"></button><h2 data-t="myQuizzes"></h2></div>
   <button class="big newq" id="hNew"></button>
+  <div class="mus" id="hMus">
+    <button class="musb" id="hMusB" type="button" aria-haspopup="true"><span data-ic="note"></span></button>
+    <div class="musm">
+      <button type="button" id="mAI"><span data-ic="spark"></span><span data-t="musAI"></span></button>
+      <button type="button" id="mMan"><span data-ic="topic"></span><span data-t="musMan"></span></button>
+    </div>
+  </div>
   <div class="hcats" id="hCats"></div>
   <div class="hlist" id="hList"></div>
 </section>

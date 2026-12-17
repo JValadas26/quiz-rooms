@@ -180,6 +180,94 @@ function cleanImg(x) {
   return { url, page, by: str(x?.by, 120), lic: str(x?.lic, 60) };
 }
 
+/* ---------- music quizzes: real songs only, checked on Deezer (free 30 s previews, no key) ---------- */
+const MUS_MAX = 10; // Deezer lookups per song, within the Worker's subrequest budget
+const okCover = (u) => (typeof u === "string" && /^https:\/\/[a-z0-9-]+\.dzcdn\.net\/[^\s"'<>]+$/.test(u) ? u : null);
+const okPreview = (u) => (typeof u === "string" && /^https:\/\/[a-z0-9-]+\.dzcdn\.net\/[^\s"'<>]+$/.test(u) ? u : null);
+const mshuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mclean = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, n);
+const norm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/\(.*?\)|\[.*?\]/g, " ").replace(/ - .*$/, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+function dzClient(limitCalls = 45) {
+  let n = 0;
+  // No edge caching: Deezer reports errors (such as its rate limit) with HTTP 200, which must not be cached.
+  const call = async (path) => {
+    for (let tries = 0; tries < 3; tries++) {
+      if (++n > limitCalls) return null;
+      try {
+        const r = await fetch("https://api.deezer.com" + path, { headers: { accept: "application/json" } });
+        const d = r.ok ? await r.json() : null;
+        if (d && !d.error) return d;
+        call.err = d?.error ? `${d.error.code} ${d.error.message}` : `http ${r.status}`;
+        if (d?.error && d.error.code !== 4 && d.error.code !== 700) return null; // 4 = too many requests, 700 = busy: try again
+      } catch (e) { call.err = String(e?.message || e); }
+      await new Promise((ok) => setTimeout(ok, 400 * (tries + 1)));
+    }
+    return null;
+  };
+  return call;
+}
+function trackOut(t) {
+  const pv = okPreview(t?.preview);
+  if (!t || !t.id || !pv || !t.artist?.name) return null;
+  return { id: Number(t.id), title: mclean(t.title_short || t.title, 80), artist: mclean(t.artist.name, 60), aid: Number(t.artist.id) || 0, cover: okCover(t.album?.cover_medium), pv };
+}
+async function findTrack(dz, artist, title) {
+  const A = norm(artist), T = norm(title);
+  if (!A || !T) return null;
+  const same = (t) => {
+    const ta = norm(t.artist?.name), tt = norm(t.title_short || t.title);
+    return ta && tt && (ta === A || ta.includes(A) || A.includes(ta)) && (tt === T || tt.startsWith(T + " ") || T.startsWith(tt + " "));
+  };
+  for (const q of [`artist:"${artist}" track:"${title}"`, `${artist} ${title}`]) {
+    const d = await dz("/search?limit=15&q=" + encodeURIComponent(q));
+    const t = (d?.data || []).find((x) => x.preview && same(x));
+    if (t) return trackOut(t);
+  }
+  return null;
+}
+// A wrong option must not share the answer's title (covers, remixes, "2025" versions).
+const sameSong = (o, t) => { const a = norm(o.title), b = norm(t.title); return a === b || a.startsWith(b + " ") || b.startsWith(a + " "); };
+// Wrong options that are still real songs: tracks by similar artists (Deezer's artist radio).
+async function similarTracks(dz, t, avoid, n) {
+  const out = [];
+  const d = await dz(`/artist/${t.aid}/radio?limit=50`);
+  for (const x of mshuffle(d?.data || [])) {
+    const o = trackOut(x);
+    if (o && !avoid.has(o.aid) && !sameSong(o, t)) { avoid.add(o.aid); out.push(o); if (out.length >= n) break; }
+  }
+  return out;
+}
+/* songs: [{id}] (picked in the editor) or [{artist,title,wrong:[{artist,title}]}] (from an AI).
+   A song that Deezer does not have is left out, so every answer is a real, released song. */
+async function buildMusic(songs) {
+  const dz = dzClient();
+  const qs = [], used = new Set();
+  for (const it of (Array.isArray(songs) ? songs : []).slice(0, MUS_MAX)) {
+    const id = Number(it?.id);
+    const t = Number.isInteger(id) && id > 0 ? trackOut(await dz("/track/" + id, 600)) : await findTrack(dz, mclean(it?.artist, 100), mclean(it?.title, 150));
+    const key = t && norm(t.artist) + "|" + norm(t.title);
+    if (!t || used.has(t.id) || used.has(key)) continue;
+    used.add(t.id); used.add(key);
+    const avoid = new Set([t.aid]), wrong = [];
+    const ws = Array.isArray(it?.wrong) ? it.wrong.slice(0, 3) : [];
+    for (const o of await Promise.all(ws.map((w) => findTrack(dz, mclean(w?.artist, 100), mclean(w?.title, 150))))) {
+      if (o && !avoid.has(o.aid) && !used.has(o.id) && !sameSong(o, t)) { avoid.add(o.aid); wrong.push(o); }
+    }
+    if (wrong.length < 3) wrong.push(...(await similarTracks(dz, t, avoid, 3 - wrong.length)));
+    if (wrong.length < 3) continue;
+    const c = Math.floor(Math.random() * 4), opts = [...wrong.slice(0, 3)];
+    opts.splice(c, 0, t);
+    qs.push({ q: { en: "Which song is this?", pt: "Que música é esta?" }, a: opts.map((o) => ({ en: `${o.title} — ${o.artist}` })), c, f: { en: "" }, mu: { id: t.id, cover: t.cover } });
+  }
+  return qs;
+}
+function parseMusicPaste(raw) {
+  const t = String(raw || ""), a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try { const j = JSON.parse(t.slice(a, b + 1)); return Array.isArray(j?.songs) ? j : null; } catch { return null; }
+}
+
 /* Uploaded photos: only real JPEG, PNG or WebP files, recognised by their first bytes. */
 const IMG_PATH = /^\/api\/img\/([0-9a-f-]{36})$/;
 function sniffImage(b) {
@@ -303,6 +391,7 @@ async function api(req, env, url) {
     if (!user) return err(401, "login_required");
     const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ? AND user_id = ?").bind(del[1], user.id).first();
     if (!row) return err(404, "quiz_not_found");
+    if (JSON.parse(row.data).kind === "music") return err(400, "bad_request");
     const b = await readJson(req, 150000);
     if (!(await limit(env, "imp:" + user.id, 100, 86400e3))) return err(429, "rate_limited");
     let quiz;
@@ -351,6 +440,34 @@ async function api(req, env, url) {
 
   if (p === "/api/config" && m === "GET") return json({ ai: env.MOCK_AI === "1" || !!env.ANTHROPIC_API_KEY });
 
+  // Music quiz: from a pasted AI answer ({raw}) or from songs picked in the editor ({title, songs:[{id}]}).
+  if (p === "/api/quizzes/music" && m === "POST") {
+    if (!user) return err(401, "login_required");
+    if (!(await limit(env, "imp:" + user.id, 100, 86400e3))) return err(429, "rate_limited");
+    const b = await readJson(req);
+    const src = typeof b.raw === "string" ? parseMusicPaste(b.raw.slice(0, 150000)) : b;
+    if (!src) return err(400, "bad_paste");
+    const qs = await buildMusic(src.songs);
+    if (qs.length < 3) return err(400, "few_songs");
+    const tt = src.title && typeof src.title === "object" ? src.title : { en: src.title };
+    const title = { en: mclean(tt.en || tt.pt || b.topic || "Music quiz", 100) };
+    if (tt.pt) title.pt = mclean(tt.pt, 100);
+    const quiz = { title, cat: "music", kind: "music", manual: true, topic: mclean(b.topic || title.en, 120), diff: [0, 1, 2].includes(b.diff) ? b.diff : 1, qs };
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO quizzes (id, user_id, category, data, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, user.id, "music", JSON.stringify(quiz), now()).run();
+    return json({ quiz: { ...quiz, id, at: now() } }, 201);
+  }
+  if (p === "/api/music/search" && m === "GET") {
+    if (!user) return err(401, "login_required");
+    if (!(await limit(env, "ms:" + user.id, 300, 3600e3))) return err(429, "rate_limited");
+    const q = mclean(url.searchParams.get("q"), 100);
+    if (!q) return json({ tracks: [] });
+    const dz = dzClient(3), d = await dz("/search?limit=12&q=" + encodeURIComponent(q));
+    if (!d) return json({ tracks: [], busy: true, why: dz.err || "" });
+    const seen = new Set(); // the same song often comes in several releases: keep one
+    return json({ tracks: (d.data || []).map(trackOut).filter((t) => t && !seen.has(norm(t.artist) + "|" + norm(t.title)) && seen.add(norm(t.artist) + "|" + norm(t.title))).map(({ aid, ...t }) => t) });
+  }
+
   if (p === "/api/quizzes" && m === "POST") {
     if (!user) return err(401, "login_required");
     const b = await readJson(req, 150000);
@@ -388,6 +505,13 @@ async function api(req, env, url) {
     const row = await env.DB.prepare("SELECT data FROM quizzes WHERE id = ?").bind(qid).first();
     if (!row) return err(404, "quiz_not_found");
     const quizData = JSON.parse(row.data);
+    if (quizData.kind === "music") {
+      // Deezer preview links expire, so fresh ones are fetched for every room.
+      const dz = dzClient(MUS_MAX * 2 + 10);
+      const fresh = await Promise.all(quizData.qs.map((q) => dz("/track/" + Number(q.mu?.id), 0)));
+      quizData.qs = quizData.qs.map((q, i) => ({ ...q, mu: { ...q.mu, pv: okPreview(fresh[i]?.preview) } })).filter((q) => q.mu.pv);
+      if (!quizData.qs.length) return err(503, "music_unavailable");
+    }
     const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     for (let tries = 0; tries < 5; tries++) {
       const bytes = crypto.getRandomValues(new Uint8Array(5));
