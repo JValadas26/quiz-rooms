@@ -412,11 +412,14 @@ const coverTried=new Set();let coverBusy=false;
 async function coverSoon(){if(coverBusy)return;const q=H.find(x=>!x.manual&&!coverTried.has(x.id)&&!coverOf(x));if(!q)return;coverBusy=true;coverTried.add(q.id);try{await fillPhotos(q)}catch(e){}coverBusy=false;if(curSec==='sHist')renderHist()}
 
 /* ---------- music: one shared player for previews and game clips ---------- */
-const AUD=new Audio();AUD.preload='auto';let audT=0,audBtn=null;
+const AUD=new Audio();AUD.preload='auto';let audT=0,audBtn=null,audF=0;
+const AUD_VOL=.3; // song previews are mastered loud: play them well below full volume, with a short fade in and out
+function fadeTo(v,ms,done){clearInterval(audF);const from=AUD.volume,st=Date.now();audF=setInterval(()=>{const k=Math.min(1,(Date.now()-st)/ms);AUD.volume=from+(v-from)*k;if(k>=1){clearInterval(audF);done&&done()}},30)}
 const okPv=u=>typeof u==='string'&&/^https:\/\/[a-z0-9-]+\.dzcdn\.net\//.test(u);
-function stopAud(){clearTimeout(audT);try{AUD.pause()}catch(e){}if(audBtn){audBtn.innerHTML=ic('play');audBtn=null}document.querySelectorAll('.disc.on').forEach(d=>d.classList.remove('on'))}
+function stopAud(){clearTimeout(audT);clearInterval(audF);try{AUD.pause()}catch(e){}if(audBtn){audBtn.innerHTML=ic('play');audBtn=null}document.querySelectorAll('.disc.on').forEach(d=>d.classList.remove('on'))}
 function playClip(url,secs,onEnd){stopAud();if(!okPv(url))return;musicOn(false);if(AUD.src!==url)AUD.src=url;try{AUD.currentTime=0}catch(e){}
- const p=AUD.play();if(p&&p.catch)p.catch(()=>{onEnd&&onEnd(false)});audT=setTimeout(()=>{stopAud();onEnd&&onEnd(true)},secs*1000)}
+ AUD.volume=0;const p=AUD.play();if(p&&p.catch)p.catch(()=>{onEnd&&onEnd(false)});fadeTo(AUD_VOL,Math.min(250,secs*200));
+ audT=setTimeout(()=>fadeTo(0,200,()=>{stopAud();onEnd&&onEnd(true)}),Math.max(0,secs*1000-200))}
 // Phones only allow sound after a tap: the first tap anywhere unlocks the player.
 document.addEventListener('pointerdown',()=>{if(AUD.dataset.ok)return;AUD.dataset.ok='1';AUD.muted=true;const p=AUD.play();if(p&&p.catch)p.catch(()=>{});setTimeout(()=>{try{AUD.pause()}catch(e){}AUD.muted=false},50)},{once:false,passive:true});
 
