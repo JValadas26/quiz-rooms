@@ -207,6 +207,12 @@ function dzClient(limitCalls = 45) {
   };
   return call;
 }
+// "Title — Artist", kept short: long classical titles lose the composer prefix and the middle.
+function songLabel(o) {
+  let ti = o.title.length > 45 ? o.title.replace(/^[^:]{2,40}:\s*/, "") : o.title;
+  if (ti.length > 52) ti = ti.slice(0, 50).trimEnd() + "…";
+  return `${ti} — ${o.artist}`.slice(0, 90);
+}
 function trackOut(t) {
   const pv = okPreview(t?.preview);
   if (!t || !t.id || !pv || !t.artist?.name) return null;
@@ -258,7 +264,71 @@ async function buildMusic(songs) {
     if (wrong.length < 3) continue;
     const c = Math.floor(Math.random() * 4), opts = [...wrong.slice(0, 3)];
     opts.splice(c, 0, t);
-    qs.push({ q: { en: "Which song is this?", pt: "Que música é esta?" }, a: opts.map((o) => ({ en: `${o.title} — ${o.artist}` })), c, f: { en: "" }, mu: { id: t.id, cover: t.cover } });
+    qs.push({ q: { en: "Which song is this?", pt: "Que música é esta?" }, a: opts.map((o) => ({ en: songLabel(o) })), c, f: { en: "" }, mu: { id: t.id, cover: t.cover } });
+  }
+  return qs;
+}
+async function openRoom(env, user, quizData) {
+  const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  for (let tries = 0; tries < 5; tries++) {
+    const bytes = crypto.getRandomValues(new Uint8Array(5));
+    const code = [...bytes].map((x) => ALPH[x % ALPH.length]).join("");
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
+    const r = await stub.fetch("https://room/init", { method: "POST", body: JSON.stringify({ code, quiz: quizData, host: { id: user.id, name: user.username, avatar: user.avatar } }) });
+    if (r.status === 200) return json({ code });
+  }
+  return err(503, "try_again");
+}
+
+// Deezer's own radios where they exist (a new random mix on every call); otherwise big playlists whose
+// title names the decade or style.
+const MUSIC_PRESETS = {
+  "70s": { radio: 38295, t: { en: "70s hits", pt: "Êxitos dos anos 70" } },
+  "80s": { radio: 38305, t: { en: "80s hits", pt: "Êxitos dos anos 80" } },
+  "90s": { q: "90s hits", re: /^(the )?(19)?90'?s\b/i, t: { en: "90s hits", pt: "Êxitos dos anos 90" } },
+  "00s": { q: "2000s hits", re: /^(the )?(20)?00'?s\b|^2000s?\b/i, t: { en: "2000s hits", pt: "Êxitos dos anos 2000" } },
+  "10s": { q: "2010s hits", re: /^(the )?(20)?10'?s\b|^2010s?\b/i, t: { en: "2010s hits", pt: "Êxitos dos anos 2010" } },
+  "20s": { radio: 31061, t: { en: "2020s hits", pt: "Êxitos dos anos 2020" } },
+  pop: { radio: 42062, t: { en: "Pop", pt: "Pop" } },
+  hiphop: { radio: 30991, t: { en: "Hip hop", pt: "Hip hop" } },
+  rock: { radio: 37031, t: { en: "Rock", pt: "Rock" } },
+  metal: { q: "metal classics", re: /^metal classics$/i, t: { en: "Metal", pt: "Metal" } },
+  classical: { radio: 30661, t: { en: "Classical", pt: "Clássica" } },
+  pt: { q: "musica portuguesa", re: /m[uú]sica portuguesa|portug/i, t: { en: "Portuguese music", pt: "Música portuguesa" } },
+};
+/* A random set of songs; the wrong options come from the same mix, so they share the era or genre. */
+async function presetMusic(pre, n) {
+  const dz = dzClient(8);
+  let tracks = [];
+  if (pre.radio) {
+    const [a, b] = await Promise.all([dz(`/radio/${pre.radio}/tracks?limit=100`), dz(`/radio/${pre.radio}/tracks?limit=100`)]);
+    tracks = [...(a?.data || []), ...(b?.data || [])];
+  } else {
+    const s = await dz("/search/playlist?limit=25&q=" + encodeURIComponent(pre.q));
+    const ok = (s?.data || []).filter((x) => pre.re.test(String(x.title || "").trim()) && x.nb_tracks >= 40 && x.nb_tracks <= 1500);
+    const pick = mshuffle(ok.slice(0, 5))[0];
+    if (!pick) return [];
+    tracks = (await dz(`/playlist/${Number(pick.id)}/tracks?limit=300`))?.data || [];
+  }
+  const pool = [], seen = new Set();
+  for (const x of mshuffle(tracks)) {
+    const o = trackOut(x), key = o && norm(o.artist) + "|" + norm(o.title);
+    if (o && !seen.has(key)) { seen.add(key); pool.push(o); }
+  }
+  const qs = [], usedArtist = new Set();
+  for (const t of pool) {
+    if (qs.length >= n) break;
+    if (usedArtist.has(t.aid)) continue;
+    const avoid = new Set([t.aid]), wrong = [];
+    for (const o of mshuffle(pool.slice())) {
+      if (wrong.length >= 3) break;
+      if (!avoid.has(o.aid) && !sameSong(o, t)) { avoid.add(o.aid); wrong.push(o); }
+    }
+    if (wrong.length < 3) continue;
+    usedArtist.add(t.aid);
+    const c = Math.floor(Math.random() * 4), opts = [...wrong];
+    opts.splice(c, 0, t);
+    qs.push({ q: { en: "Which song is this?", pt: "Que música é esta?" }, a: opts.map((o) => ({ en: songLabel(o) })), c, f: { en: "" }, mu: { id: t.id, cover: t.cover, pv: t.pv } });
   }
   return qs;
 }
@@ -497,6 +567,18 @@ async function api(req, env, url) {
     return json({ quiz: { id, at: now(), ...quiz } }, 201);
   }
 
+  // Ready-made music quizzes (decades, genres, Portuguese): fresh songs from a Deezer playlist each time, not saved.
+  if (p === "/api/rooms/music" && m === "POST") {
+    if (!user) return err(401, "login_required");
+    if (!(await limit(env, "room:" + user.id, 30, 3600e3))) return err(429, "rate_limited");
+    const b = await readJson(req);
+    const pre = MUSIC_PRESETS[String(b.key || "")];
+    if (!pre) return err(400, "bad_request");
+    const qs = await presetMusic(pre, 10);
+    if (qs.length < 3) return err(503, "music_unavailable");
+    return openRoom(env, user, { title: pre.t, cat: "music", kind: "music", manual: true, diff: 1, qs });
+  }
+
   if (p === "/api/rooms" && m === "POST") {
     if (!user) return err(401, "login_required");
     if (!(await limit(env, "room:" + user.id, 30, 3600e3))) return err(429, "rate_limited");
@@ -512,15 +594,7 @@ async function api(req, env, url) {
       quizData.qs = quizData.qs.map((q, i) => ({ ...q, mu: { ...q.mu, pv: okPreview(fresh[i]?.preview) } })).filter((q) => q.mu.pv);
       if (!quizData.qs.length) return err(503, "music_unavailable");
     }
-    const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-    for (let tries = 0; tries < 5; tries++) {
-      const bytes = crypto.getRandomValues(new Uint8Array(5));
-      const code = [...bytes].map((x) => ALPH[x % ALPH.length]).join("");
-      const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-      const r = await stub.fetch("https://room/init", { method: "POST", body: JSON.stringify({ code, quiz: quizData, host: { id: user.id, name: user.username, avatar: user.avatar } }) });
-      if (r.status === 200) return json({ code });
-    }
-    return err(503, "try_again");
+    return openRoom(env, user, quizData);
   }
 
   const ws = p.match(/^\/api\/rooms\/([A-Z0-9]{5})\/ws$/);

@@ -379,3 +379,11 @@ textarea.txt:focus{border-color:var(--ink);outline:none}
 .scene.music .disc svg{width:30%;height:30%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .scene.music .replay svg{width:18px;height:18px}
 .disc{background:radial-gradient(circle,#db2777 0 26%,#111 27% 30%,#1f2937 31% 100%)}
+
+/* ready-made music quizzes: one tap makes a fresh quiz */
+.mpre{background:linear-gradient(135deg,#db2777,#7c3aed);border-radius:22px;padding:16px;margin:0 0 20px;display:flex;flex-direction:column;gap:10px;color:#fff}
+.mpre .mph{display:flex;align-items:center;gap:10px;font-weight:500}.mpre .mph svg{width:22px;height:22px}
+.mpre .mr{display:flex;flex-wrap:wrap;gap:8px}
+.mpre button{padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-weight:500;font-size:15px;transition:background .15s,transform .15s}
+.mpre button:hover{background:rgba(255,255,255,.3);transform:translateY(-2px)}
+.mpre button:disabled{opacity:.5}
